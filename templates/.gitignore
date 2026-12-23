@@ -1,0 +1,7 @@
+node_modules/
+out/
+__pycache__/
+# voices and sounds are yours, not the project's: share sounds.json instead
+audio/
+# this machine's tool paths (python plan/pov.py setup)
+pov.config.json

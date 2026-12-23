@@ -1,0 +1,28 @@
+{
+  "about": "What audio/maintenance/ must hold. Make each sound yourself (ElevenLabs sound effects, Earshot, CC0 recordings): recordings are never shipped with this project. After making new ones run `python plan/pov.py listen maintenance` and update the start times in mix.py.",
+  "voice": {
+    "you_calm": { "who": "the viewer: a young man, sleepy, then unsure", "voice": "Lip - Sincere, Clear & Warm (DGqQmo441r9TwJq0migX)", "model": "eleven_v4", "text": "[sleepy, a little annoyed, calling out] Who is it? [long pause] [confused, hesitant, quieter] Uh... at this hour?" },
+    "you_scared": { "who": "the viewer, terrified", "voice": "Lip - Sincere, Clear & Warm (DGqQmo441r9TwJq0migX)", "model": "eleven_v4", "text": "[whispering to himself, reading a text] We don't have a... maintenance man? [long pause] [terrified, trembling, breathless] No... no, no, no... [long pause] [screams in terror] AAAAH!" },
+    "normal": { "who": "the man at the door, while he seems ordinary", "voice": "Nick - Deep, Warm & Confident (i7oCeRHIZbW2A6cmVWY9)", "model": "eleven_v4", "text": "[friendly, casual] Building maintenance! [long pause] [relaxed, matter-of-fact] There's a leak in your bathroom." },
+    "monster": { "who": "the same man, once he bends down", "voice": "Ancient Beast - Monster and Villain (C6J5avpvCt5D3XfSKeaC)", "model": "eleven_v4", "text": "[low guttural growl, slow, menacing whisper] Who... are you... texting? [deep rasping exhale]" }
+  },
+  "sfx": {
+    "breath_calm": "Quiet nervous breathing of one person, close-mic, slow shaky inhale and exhale, dry",
+    "breath_panic": "Panicked fast breathing of one terrified person, close-mic, trembling gasps, dry",
+    "steps": "Slow footsteps in socks on creaky wooden floorboards, close, soft thuds, indoors",
+    "knocks": "Three heavy slow knocks on a solid wooden apartment door, heard from inside the hallway",
+    "latch": "Metal door lever handle pressed down, latch click, close-mic, crisp",
+    "creak": "Old wooden door slowly creaking open, long squeaky hinge, close",
+    "buzz": "Smartphone vibrating in a hand, two short buzzes, close-mic",
+    "rustle": "Pulling a phone out of a cotton pyjama pocket, quick soft fabric rustle, close-mic",
+    "bones": "Neck and spine bones cracking slowly one after another, wet crunchy joints, close-mic",
+    "riser": "Horror riser, low strings and reversed scrape swelling into a sudden sharp stinger hit",
+    "drone": "Low dark tension drone, bowed double bass and distant metal groan, slow, eerie",
+    "boom": "Single deep sub bass boom hit with long dark tail",
+    "tick": "Old wall clock ticking, loud single ticks one second apart, close, wooden",
+    "snarl": "Monster lunging with a short vicious snarl right at the listener, close, abrupt end",
+    "tube": "Fluorescent tube light flickering and buzzing, electric crackle, short",
+    "heart": "Fast pounding heartbeat heard from inside the body, deep muffled thumps",
+    "whoosh": "Single short deep whoosh passing by"
+  }
+}
