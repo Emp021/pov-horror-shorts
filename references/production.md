@@ -46,6 +46,13 @@ The user will ask for changes after they have seen the finished film. Almost non
 - Thumbnails of one series share the layout, the type and the black; the glowing colour may change with the story.
 - Keep the brand's own files (the character's face, the logo, the names) in your project, not in a shared copy of this skill.
 
+## On the channel
+- **Title and thumbnail are one hook.** The title carries the thumbnail's warning or question ("DON'T OPEN IT." + "If he knocks at 11:42 PM, don't open the door"). A title that only names the story was turned down.
+- **Order that works:** part 1 now, one part a day at the same hour, the film the day after the last part. Give dates in the descriptions, never "tomorrow".
+- **Look at the upload defaults first.** An older channel adds its old tags and category to every new video.
+- **Covers:** a channel without YouTube's verification may set only a few custom thumbnails a day. Schedule the videos first and add the covers afterwards: a refused cover can make the whole save look failed. Verify days before the film.
+- **Channel cover** 2560x1440: name and faces inside the middle 1546x423 (all that phones show), the rest of the picture for computers and TVs.
+
 ## Every frame is a function of time
 Chrome renders in several tabs at once. No `Math.random()`, no clocks, no state that builds up: a value comes from `t`, or two tabs disagree and the video flickers. Seeded noise
 (`mulberry`, `hash`) is fine. Dispose of geometry you rebuild each frame.

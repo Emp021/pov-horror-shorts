@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- New in `references/production.md`: "On the channel" - title and thumbnail as one hook, the order of release, upload defaults, the limit on covers, the safe area of a channel cover.
+
 ## 1.2.0
 What the first finished film taught (four Shorts and a 16:9 film from one staging, both approved).
 - **The film no longer goes black between its parts.** `film.py` cuts each part at its last picture and lets its last sound roll on. `dark`, `shotAt` and `movers` get `wide`, so the film can show what a Short leaves in the dark.
