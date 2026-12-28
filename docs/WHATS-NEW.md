@@ -1,4 +1,4 @@
-# What is new in 1.6.0 and 1.5.0
+# What is new in 1.6 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -19,7 +19,7 @@ All parts of a story go into one Studio tab; title, description, cover, tags, da
 
 ![Before: 215 browser actions for five Shorts. Now: one hand-over](img/upload_before-after.svg)
 
-It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule. Guide: [references/upload.md](../references/upload.md).
+Tested on the real Studio with a private clip (28 December 2026): title, description, cover, tags, settings, date and hour filled in and read back in 13 seconds. The last click, Schedule, and a whole batch have passed on a copy of Studio's form only, so look at the first one before you press Schedule. **1.6.1 repairs it:** in 1.6.0 the helper stopped at the tags and could not set the date on the real Studio. Guide: [references/upload.md](../references/upload.md).
 
 ## 3D sound for headphones
 A sound gets a place and stays there when you turn your head. He can walk round behind you while you read a message.

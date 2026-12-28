@@ -9,7 +9,7 @@ Everything is code and generated sound: Remotion + three.js for the picture, an 
 
 [![The mouth follows the voice, the eyes follow you](docs/img/living-face.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/living-face_before-after.mp4)
 
-**New in 1.6.0:** the agent fills in YouTube Studio in one go, for all parts of a story, and reads it back. Only when you order it. [How](references/upload.md).
+**New in 1.6 (repaired in 1.6.1):** the agent fills in YouTube Studio in one go, for all parts of a story, and reads it back. Only when you order it. [How](references/upload.md).
 
 **New in 1.5.0:** 3D sound for headphones, faces that live, hands that find their own grip, half the render time, and more. **[See every change, before and after](docs/WHATS-NEW.md)**.
 

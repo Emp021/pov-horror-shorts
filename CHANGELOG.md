@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+The upload helper works on the real YouTube Studio now. A first test there found two faults that the copy of Studio's form had hidden.
+- **Tags:** Studio turns the text into tags only when the field loses the focus; the helper now leaves the field before it checks them. In 1.6.0 it stopped here.
+- **Date:** the calendar takes a date only when its little form is submitted, not on Enter. In 1.6.0 the date stayed as it was, and the helper refused to go on.
+- Tested on the real Studio with a private clip: everything up to the Schedule button in 13 seconds, read back correctly. The Schedule click and a batch have passed on a copy of Studio's form only.
+- To update: replace the skill folder; in a running project copy `templates/plan/studio_upload.js`.
+
 ## 1.6.0
 Uploading through YouTube Studio without waiting between steps. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md).
 - **`plan/studio_upload.py`** checks files, texts and dates and hands the videos to Studio on your own computer: all parts, the whole Short and the film from one list (`story/uploads.json`). It stops on a missing file, a past date, two videos at one time and a video that is already in `story/published.json`.
