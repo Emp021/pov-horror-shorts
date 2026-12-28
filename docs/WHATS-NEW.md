@@ -1,6 +1,6 @@
 # What is new in 1.5.0
 
-Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click the links to the clips.
+Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
 ![A living face, the headphone notice, a hand that found its own grip, the library](img/hero.jpg)
 
@@ -17,27 +17,27 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 ## 3D sound for headphones
 A sound gets a place and stays there when you turn your head. He can walk round behind you while you read a message.
 
-[![A sound walks round the head](img/3d-sound.gif)](clips/3d-sound_use-headphones.mp4)
+[![A sound walks round the head](img/3d-sound.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/3d-sound_use-headphones.mp4)
 
-**[Listen to it, with headphones](clips/3d-sound_use-headphones.mp4)**: left, right, behind, above, and once around you.
+**[Listen to it, with headphones](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/3d-sound_use-headphones.mp4)**: left, right, behind, above, and once around you.
 
-Every video says so in its first seconds, over the running story and never on a title card ([clip](clips/headphone-notice.mp4)):
+Every video says so in its first seconds, over the running story and never on a title card ([clip](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/headphone-notice.mp4)):
 
 ![The headphone notice in a Short and in a film](img/headphone-notice.jpg)
 
 ## Faces that live
 The mouth follows the voice, the eyes hold you and drop to your phone on "texting?", and a corner of the mouth jerks now and then.
 
-[![Before and after, side by side](img/living-face.gif)](clips/living-face_before-after.mp4)
+[![Before and after, side by side](img/living-face.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/living-face_before-after.mp4)
 
-**[Watch it with sound](clips/living-face_before-after.mp4)**
+**[Watch it with sound](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/living-face_before-after.mp4)**
 
 ![Details of the living face](img/living-face_details.jpg)
 
 ## Hands that find their own grip
 Describe an object with a few simple shapes, and the hand works out how to hold it. A check measures both hands at every stage of closing: never through the object, and touching it when closed.
 
-![The hand takes eight things](img/grips.gif)
+[![The hand takes eight things](img/grips.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/hand-finds-its-grip.mp4)
 
 ![Eleven objects, seen from the other side](img/grips.jpg)
 
