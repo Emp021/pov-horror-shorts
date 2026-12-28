@@ -19,11 +19,20 @@ A hand is geometry made AROUND an object, in the object's own frame, so it can b
 | `rodGrip(radius, side)` | y along the rod to the elbow, +z up | flashlight, candle, bat, a knife's handle, either hand |
 | `palmGrip()` | the middle of the palm on a surface, +y the fingers, +z off the surface | right hand: pushing a door, leaning on a wall |
 | `boltGrip()` | the thumb turn's centre, +y along its blade | right hand: turning a deadbolt |
+| `pokeGrip()` | the point the fingertip touches, +z out of the surface | right index finger: a button, a bell |
+| `gripOf(solids, hold)` | the object's own | anything else: finds the grip by itself, either hand, at every stage of closing |
 
-Timed actions: `openByLever(cam, t, leverMatrix, reach, open)`, `pushFlat(cam, t, surface, on, off)`, `turnBolt(cam, t, bolt, on, off)`, `holdPhone(cam, t, up, down, buzzes)`, `holdRod(cam, u, side, radius, aim)`
+Timed actions: `openByLever(cam, t, leverMatrix, reach, open)`, `pushFlat(cam, t, surface, on, off)`, `turnBolt(cam, t, bolt, on, off)`, `pokeButton(cam, t, face, push, on, off)`, `holdPhone(cam, t, up, down, buzzes)`, `holdRod(cam, u, side, radius, aim)`
 with `<Flashlight on={1} />`. Each returns `{ held, sleeve }` for `<FPHand>`. `mirrored(hand)` gives the other side.
 
-### A new object
+### A new object: let the hand find its own grip (`src/pov/autogrip.ts`)
+1. Describe it once in `src/pov/objects.ts`: `solids` (boxes, cylinders, balls, rings; metres, y up) and `hold`: `from` = the side the palm comes from, `thumb` = where the thumb points, `at` = where on the object; `pinch` for thin
+   things (a key, a photo). A blade is `ghost`: drawn, never held. Eleven are ready: mug, glass, bottle, candle, knife, hammer, book, photo, key, ball, doorknob.
+2. `node plan/grip_test.mjs NAME` measures both hands at every stage of closing: never through it, and in contact when closed.
+3. Look at it from both sides: composition `GripSheet` (two pictures each). The numbers do not see an ugly hand.
+4. In the episode: `gripOf(t.solids, { ...t.hold, close })`, `close` 0 open .. 1 holding; draw the object from the same solids or a nicer model of the same size, and list it in `obstaclesAt`.
+
+### By hand, when it must look a certain way
 1. Write its size once, as a box or a cylinder, and draw it from the same numbers.
 2. Write the grip: each finger is `finger(points, radius)`; every point lies at **surface + radius x 1.05** (+ 0.6 mm), and corners get
    one extra point outside, because a smooth curve cuts corners. Palm and pads (`pad`) lie wholly on one side. Finger radius 8-9.5 mm, thumb 10-11.
@@ -32,16 +41,17 @@ with `<Flashlight on={1} />`. Each returns `{ held, sleeve }` for `<FPHand>`. `m
 5. Look at it: `pov.py kit` (add a picture to `KitSheet.tsx`).
 6. Put the object into the episode's `obstaclesAt`, with `skip` only for the other hand if they never meet.
 
-### The two checks, and why both
+### The checks, and why more than one
 - `hands_check.mjs`: every point of both hands, sleeves and cuffs against every obstacle, 60 times a second. The scene check cannot do this: it
   treats everything the viewer owns as one thing.
 - `solid_check.mjs`: everyone and everything else against each other, on the drawn scene. A contact that is meant goes into the episode's
   `touch.json` with a reason.
+- `touch_check.mjs` (part of `check`): surfaces in one place (they flicker), and things that should touch but float. It only reports; some reports are wrong, so look (`plan/touch_look.py`).
 Fix the pose or the timing. Never loosen a tolerance to pass.
 
 ## Things on the phone (`phone.tsx`)
 `Chat = { name, clock, msgs: [{ from, text, at }], typing: [from, to] }`. The newest message from them is drawn big; the thread reads from the top so
-no thumb covers it. Typing dots for ~1 s before a message are free suspense. `draft` = text waiting to be sent, `call` = a call going out or coming in, `old` = scroll back to a dated message. Hold a message 0.35 s per word, at least 1.5 s. No real app or brand.
+no thumb covers it. Typing dots for ~1 s before a message are free suspense. `draft` = text waiting to be sent, `call` = a call going out or coming in, `old` = scroll back to a dated message. Hold a message 0.6 s + a quarter second per word, at least 1.5 s, and then let something happen. No real app or brand.
 
 ## The 16:9 lens
 The film is the same head through a wider, lower picture: `headCam(keys, t, { wide })` turns 72 degrees tall into 57 tall, 88 wide. `holdPhone(..., { wide })` puts the phone left of the middle, so what stands behind it stays in view.

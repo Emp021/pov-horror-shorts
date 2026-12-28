@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--lock", default=os.path.join(tempfile.gettempdir(), "remotion-gpu.lock"))
     ap.add_argument("--wait", type=float, default=-1, help="max seconds to wait (default: forever)")
     ap.add_argument("--poll", type=float, default=2.0, help="seconds between tries")
+    ap.add_argument("--limit", type=float, default=None, help="max seconds the command may run once it HAS the GPU; then it is killed (exit code 124). Waiting does not count")
     ap.add_argument("--gentle", action="store_true", help="low CPU priority and at most 2 render tabs")
     a = ap.parse_args(sys.argv[1:i])
     cmd = sys.argv[i + 1:]
@@ -187,7 +188,10 @@ def main():
         # on macOS/Linux the render inherits the lock, so it stays held even if this wrapper is killed;
         # on Windows the job object ends the render together with the wrapper
         nice = (lambda: os.nice(10)) if a.gentle and os.name != "nt" else None
-        rc = subprocess.call([exe] + cmd[1:], pass_fds=(fd,) if os.name != "nt" else (), preexec_fn=nice)
+        rc = subprocess.call([exe] + cmd[1:], pass_fds=(fd,) if os.name != "nt" else (), preexec_fn=nice, timeout=a.limit)
+    except subprocess.TimeoutExpired:
+        print(f"[gpu_lock] the command ran longer than {a.limit:.0f} s; stopped", file=sys.stderr, flush=True)
+        os._exit(124)  # Windows: the job object ends the whole render with this process, and only then is the lock free
     except KeyboardInterrupt:
         rc = 130
     finally:

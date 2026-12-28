@@ -17,8 +17,8 @@ export const Speech: React.FC<{ lines: Line[]; t: number; colors: Record<string,
     </div>
   );
 };
-export const PartTag: React.FC<{ n: number; t: number; until?: number }> = ({ n, t, until = 2.4 }) => (t > until ? null : (
-  <div style={{ position: "absolute", left: 60, top: 300, ...FONT, fontSize: 50, color: "#14121c", background: "#f3c64a", padding: "10px 28px 8px", borderRadius: 14, opacity: 1 - clamp((t - until + 0.25) / 0.25) }}>PART {n}</div>
+export const PartTag: React.FC<{ n: number; t: number; until?: number; y?: number }> = ({ n, t, until = 2.4, y = 300 }) => (t > until ? null : (
+  <div style={{ position: "absolute", left: 60, top: y, ...FONT, fontSize: 50, color: "#14121c", background: "#f3c64a", padding: "10px 28px 8px", borderRadius: 14, opacity: 1 - clamp((t - until + 0.25) / 0.25) }}>PART {n}</div>
 ));
 /** two answers and a closing ring; at = when it lands, secs = the countdown */
 export const Choice: React.FC<{ t: number; at: number; secs?: number; ask: string; a: string; b: string }> = ({ t, at, secs = 3, ask, a, b }) => {

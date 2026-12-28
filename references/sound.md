@@ -41,6 +41,23 @@ riser -7, boom -9 then -4, lunge -2.5. Speech by RMS: people -18, creature -16.5
 `mix` then prints: the lead of every line over the rest (6 dB or more), what a phone plays (above 250 Hz; 0-10 under the speech = heard, 15+ = lost), and whether speech recognition
 still understands each word. All three must be clean before you render the sound into the film. You cannot hear it: say so, and ask the user to listen on headphones and on a phone.
 
+## 3D for headphones (`plan/space.py`; the example does it)
+A sound gets a PLACE and stays there when the head turns. `pov.py mix` prepares what it needs (once per computer the "pair of ears" out of the render browser, per episode the head's movement).
+```python
+from space import space3d
+class Hall(space3d(Mix)): box = [-0.86, 0.86, 0.0, 2.62, -4.0, 2.2]   # the room's walls x0, x1, y0, y1, z0, z1: their echoes put it outside the head
+x = Hall("EP")
+with x.at((0.0, 1.45, -4.0)): x.put(...)        # a point of the picture, metres: x right, y up, z back
+with x.near((0.13, 0.02, 0.09)): x.creature(v)  # beside the head: right, up, back. At the ear
+with x.at(lambda t: (...)): x.put(...)          # a path
+```
+- **Inside the head, without a place**: my voice, my breath, my heart, the score, the bass. With one: him, the door, the phone, steps, everything in the room.
+- **Use what a picture cannot show**: something passes BEHIND the viewer while they read a message; a breath at one ear that stops; a scrape above.
+- Paths are slow (a walk round the head takes two seconds) or they are not understood. One such moment a part.
+- Two sounds from one point cover each other more than left and right did: run `words` again after moving anything.
+- The mix stays right on a phone's speaker, and `mix` still measures that. Whether it feels real only a person with headphones can say: ask the user.
+- The video says so: `pov.py deliver` lays "Use headphones, for the best experience, 3D audio" over 0.4-3.8 s.
+
 ## In the film
 A part ends with a boom into black. The film cuts at the last picture, so the boom and the scream roll on under the next scene: that joins the parts better than any fade. Check that the first words after a cut are still
 understood, and that a moment shown only in the film has its own small sounds (`if x.film:` in `mix.py`).

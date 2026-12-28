@@ -11,9 +11,12 @@
   python plan/pov.py motion  EP [--every 6]             every 6th frame, small, as sheets: the quick look at the movement
   python plan/pov.py listen  EP                         where every sound starts, how loud, the voices' pitch
   python plan/pov.py mix     EP [--no-words]            src/episodes/EP/mix.py -> audio/EP/mix.wav + "is every word understood?"
-  python plan/pov.py render  EP [--gentle]              the final picture with motion blur, in chunks that resume -> out/EP/silent.mp4
+  python plan/pov.py render  EP [--gentle] [--old]      the final picture with motion blur, in pieces that resume -> out/EP/silent.mp4 (--old = the slow way, by screenshots)
   python plan/pov.py patch   EP 44-99 488-500           re-render only these output frames and splice them in
   python plan/pov.py finish  EP                         picture + sound -> out/EP/EP.mp4, then loudness, flicker, pacing, a sheet
+  python plan/pov.py opening EP|FILE ...                 the first 3 s as the feed judges them: voice, words, dead time -> out/opening.jpg
+  python plan/pov.py hook    EP ... [--quick]           put a premise line and the strongest pictures in front (story/hooks/EP.json) -> out/EP/EP_hook.mp4
+  python plan/pov.py deliver IN.mp4 OUT.mp4 [--flat]    the LAST step before an upload, once: headphone notice + dark scenes that survive YouTube
   python plan/pov.py join    NAME EP1 EP2 ...           the parts as one film -> out/NAME.mp4
 
   python plan/pov.py film    NAME EP1 EP2 ...           the 16:9 parts and their film sound -> out/NAME_film.mp4 (and .srt)
@@ -25,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import povcfg
 ROOT = povcfg.ROOT; os.chdir(ROOT); ENV = povcfg.env(); PY = povcfg.load()["python"]; WIN = os.name == "nt"
 NPX = shutil.which("npx.cmd" if WIN else "npx") or "npx"; NODE = shutil.which("node") or "node"
-LOCK = [PY, "plan/gpu_lock.py"]; ENTRY = "src/index.tsx"; BUNDLE = "out/bundle"
+LOCK = [PY, "plan/gpu_lock.py", "--poll", "0.3"]; ENTRY = "src/index.tsx"; BUNDLE = "out/bundle"
 
 def run(cmd, quiet=False, **k):
     r = subprocess.run([str(c) for c in cmd], env=ENV, text=True, encoding="utf8", errors="replace", stdout=subprocess.PIPE if quiet else None, stderr=subprocess.STDOUT if quiet else None, **k)
@@ -89,7 +92,7 @@ def c_new(a):
     cid = comp(old); new = "".join(w.capitalize() for w in ep.split("-")); up = lambda n: n.upper().replace("-", "_"); index = "src/episodes/index.ts"; s = open(index, encoding="utf8").read()
     if not re.search(r"\[[^\]]*\];", s): sys.exit(f"{index} has no list to add to")
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
-    for f, pairs in {"Episode.tsx": [(f'id: "{cid}"', f'id: "{new}"'), (f"export const {up(old)}:", f"export const {up(ep)}:")], "mix.py": [(f'Mix("{old}")', f'Mix("{ep}")')]}.items():
+    for f, pairs in {"Episode.tsx": [(f'id: "{cid}"', f'id: "{new}"'), (f"export const {up(old)}:", f"export const {up(ep)}:")], "mix.py": [(f'("{old}"', f'("{ep}"')]}.items():
         t = open(f"{dst}/{f}", encoding="utf8").read()
         for x, y in pairs:
             if x not in t: shutil.rmtree(dst); sys.exit(f"{src}/{f} has no  {x}")
@@ -112,6 +115,8 @@ def c_check(a):
         r = run([*LOCK, "--", NODE, "plan/solid_check.mjs", "--no-bundle", "--bundle", BUNDLE, "--comp", c, "--out", D_(a.ep) + "/solid", "--every", a.every, "--tabs", 2, *(["--allow", allow] if os.path.isfile(allow) else [])], quiet=True)
         print(f"== the scene: {'ok' if r.returncode == 0 else 'FAILED (pictures in out/' + a.ep + '/solid)'}\n{noise(r.stdout)[-2500:]}")
         if r.returncode: bad.append("the scene")
+        print(f"== flicker and floating things (look at each; a thing that is meant goes into {allow} with a kind and a why)")
+        r = run([*LOCK, "--", NODE, "plan/touch_check.mjs", "--serve", BUNDLE, "--comp", c, "--every", 15, "--json", D_(a.ep) + "/touch.json", *(["--allow", allow] if os.path.isfile(allow) else [])], quiet=True); print(noise(r.stdout)[-1800:])
     print("ALL PASSED" if not bad else "NOT READY TO RENDER: " + ", ".join(bad)); sys.exit(1 if bad else 0)
 def c_preview(a):
     c = cid(a.ep); bundle(); o = D_(a.ep) + "/preview.mp4"
@@ -125,22 +130,42 @@ def sources(ep): return sorted(glob.glob(f"audio/{ep}/sfx/*.*") + glob.glob(f"au
 def c_listen(a):
     must([NODE, "plan/events.mjs", a.ep]); import povmix; povmix.describe(sources(povmix.library(a.ep)))
 def c_mix(a):
-    comp(a.ep); must([NODE, "plan/events.mjs", a.ep]); cmds = [[PY, f"src/episodes/{a.ep}/mix.py"]] + ([[PY, f"src/episodes/{a.ep}/mix.py", "film"]] if " film: {" in open(f"src/episodes/{a.ep}/Episode.tsx", encoding="utf8").read() else [])
-    ps = [subprocess.Popen(c, env=ENV, text=True, encoding="utf8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for c in cmds]; out = [p.communicate()[0] for p in ps]; print(out[0]); print("the film's version:", out[1].splitlines()[-1] if len(out) > 1 else "none")
+    comp(a.ep); must([NODE, "plan/events.mjs", a.ep])
+    if "space3d" in open(f"src/episodes/{a.ep}/mix.py", encoding="utf8").read():  # 3D for headphones: the viewer's head, and once per computer the pair of ears
+        if not os.path.isfile("plan/ears.npz"): must([NPX, "remotion", "browser", "ensure"]); must([PY, "plan/ears.py"])
+        must([NODE, "plan/head.mjs", a.ep])
+    cmds = [[PY, f"src/episodes/{a.ep}/mix.py"]] + ([[PY, f"src/episodes/{a.ep}/mix.py", "film"]] if " film: {" in open(f"src/episodes/{a.ep}/Episode.tsx", encoding="utf8").read() else [])
+    ps = [subprocess.Popen(c, env=ENV, text=True, encoding="utf8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for c in cmds]; out = [p.communicate()[0] for p in ps]; print(out[0]); print("the film's version:", ((out[1].splitlines() or ["(no output)"])[-1] + ("" if ps[1].returncode == 0 else f"  FAILED ({ps[1].returncode})")) if len(out) > 1 else "none")
     if any(p.returncode for p in ps): sys.exit("\n".join(out))
     if not a.no_words: must([PY, "plan/words.py", a.ep])
-def plan_of(ep, c): must([NODE, "plan/blur_plan.mjs", "--serve", BUNDLE, "--comp", c + "Sub", "--out", f"{D_(ep)}/blur.json"]); return json.load(open(f"{D_(ep)}/blur.json"))["plan"]
+def plan_of(ep, c, gentle=False, measure=True):
+    """how many pictures make one frame: the episode's own plan, raised where plan/blur_auto.mjs sees something fast that `movers` forgot"""
+    o = f"{D_(ep)}/blur.json"; must([NODE, "plan/blur_plan.mjs", "--serve", BUNDLE, "--comp", c + "Sub", "--out", o]); own = json.load(open(o))["plan"]
+    if not measure: return own
+    m = f"{D_(ep)}/blur_seen_{source_hash()}.json"
+    if not os.path.isfile(m): print(noise(must([*LOCK, *(["--gentle"] if gentle else []), "--", NODE, "plan/blur_auto.mjs", "--serve", BUNDLE, "--comp", c + "Sub", "--out", m], quiet=True).stdout), flush=True)
+    seen = json.load(open(m))["plan"]; p = [max(a, b) if b >= 6 else a for a, b in zip(own, seen)]; json.dump({"comp": c + "Sub", "plan": p}, open(o, "w")); print(f"{sum(own)} exposures planned, {sum(p)} with what was measured"); return p
+def fast(c, plan, out, work, gentle, s=0, e=None, crf=14):
+    """the same picture without a screenshot per exposure (plan/fast_render.mjs); finished pieces are kept, so a hung run is simply started again"""
+    for n in range(3):
+        r = run([*LOCK, "--limit", 5400, *(["--gentle"] if gentle else []), "--", NODE, "plan/fast_render.mjs", "--serve", BUNDLE, "--comp", c + "Sub", "--plan", plan, "--own-plan", "--out", out, "--work", work, "--crf", crf, "--from", s, *(["--to", e] if e is not None else [])], quiet=True)
+        print(noise(r.stdout)[-1500:], flush=True)
+        if r.returncode == 0: return
+        print(f"  stopped (try {n + 1})", flush=True)
+    sys.exit(f"giving up on {out}; try --old")
 def part(c, out, s, e, gentle, crf=14, minutes=8):
     """one stretch of exposures; a hung browser is killed and tried again"""
-    lock = LOCK + (["--gentle"] if gentle else [])
+    lock = LOCK + ["--poll", 0.3, "--limit", minutes * 60] + (["--gentle"] if gentle else [])  # the limit starts when the GPU is ours: waiting for another render is no hang
     for n in range(3):
-        try: r = run([*lock, "--", NPX, "remotion", "render", BUNDLE, c + "Sub", out + ".part.mp4", f"--frames={s}-{e}", "--gl=angle", "--timeout=240000", "--concurrency=3", "--codec=h264", f"--crf={crf}", "--pixel-format=yuv420p", "--muted", "--log=error"], timeout=minutes * 60)
-        except subprocess.TimeoutExpired: print(f"  hung for {minutes} min, trying again"); continue
+        r = run([*lock, "--", NPX, "remotion", "render", BUNDLE, c + "Sub", out + ".part.mp4", f"--frames={s}-{e}", "--gl=angle", "--timeout=240000", "--concurrency=3", "--codec=h264", f"--crf={crf}", "--pixel-format=yuv420p", "--muted", "--log=error"])
+        if r.returncode == 124: print(f"  hung for {minutes} min, trying again", flush=True); continue
         if r.returncode == 0 and os.path.isfile(out + ".part.mp4"): os.replace(out + ".part.mp4", out); return
         print(f"  failed (try {n + 1})")
     sys.exit(f"giving up on {out}")
 def c_render(a):
-    c = cid(a.ep); O = D_(a.ep); tag = bundle(); d = f"{O}/chunks_{tag}"; os.makedirs(d, exist_ok=True); p = plan_of(a.ep, c); total = sum(p); names = []
+    c = cid(a.ep); O = D_(a.ep); tag = bundle()
+    if not a.old: plan_of(a.ep, c, a.gentle); fast(c, f"{O}/blur.json", f"{O}/silent.mp4", f"{O}/fast_{tag}", a.gentle); print(f"{O}/silent.mp4  (next: python plan/pov.py finish {a.ep})"); return
+    d = f"{O}/chunks_{tag}"; os.makedirs(d, exist_ok=True); p = plan_of(a.ep, c, measure=False); total = sum(p); names = []
     for s in range(0, total, a.chunk):
         e, f, t0 = min(s + a.chunk, total) - 1, f"{d}/c{s:05d}.mp4", time.time(); names.append(os.path.basename(f))
         if os.path.isfile(f): print("have", f); continue
@@ -152,8 +177,7 @@ def c_patch(a):
     c = cid(a.ep); bundle(); D = D_(a.ep); p = plan_of(a.ep, c); R = [tuple(map(int, r.split("-"))) for r in a.ranges]; f, inp, at = [], ["-i", f"{D}/silent.mp4"], 0
     for i, (x, y) in enumerate(R):
         if x < at or y < x or y >= len(p): sys.exit(f"ranges go up and stay inside 0-{len(p) - 1}")
-        s = sum(p[:x]); part(c, f"{D}/patch{i}.mp4", s, s + sum(p[x:y + 1]) - 1, False, 12); json.dump({"plan": p[x:y + 1]}, open(f"{D}/patch{i}.json", "w"))
-        must([PY, "plan/blur_merge.py", f"{D}/patch{i}.mp4", f"{D}/patch{i}.json", f"{D}/patch{i}_m.mp4", "--crf", "10"])
+        fast(c, f"{D}/blur.json", f"{D}/patch{i}_m.mp4", f"{D}/patch_work", False, x, y + 1, 10)
         if x > at: f.append(f"[0:v]trim=start_frame={at}:end_frame={x},setpts=PTS-STARTPTS[p{len(f)}]")
         inp += ["-i", f"{D}/patch{i}_m.mp4"]; f.append(f"[{i + 1}:v]setpts=PTS-STARTPTS[p{len(f)}]"); at = y + 1
     if at < len(p): f.append(f"[0:v]trim=start_frame={at},setpts=PTS-STARTPTS[p{len(f)}]")
@@ -182,14 +206,19 @@ def c_join(a):
     n = len(fs); must(["ffmpeg", "-v", "error", "-y", *sum((["-i", f] for f in fs), []), "-filter_complex", "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", *TAGS, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", f"out/{a.name}.mp4"]); print(f"out/{a.name}.mp4", loudness(f"out/{a.name}.mp4"))
 
 def c_film(a): must([PY, "plan/film.py", a.name, *a.eps])
+def c_deliver(a): must([PY, "plan/deliver.py", a.src, a.out, *(["--flat"] if a.flat else []), "--y", a.y])
+def c_opening(a): sys.exit(run([PY, "plan/opening.py", *a.eps]).returncode)
+def c_hook(a): must([PY, "plan/hook.py", *a.eps, *(["--quick"] if a.quick else [])])
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"): print(__doc__); sys.exit(0)
     P = argparse.ArgumentParser(add_help=False); S = P.add_subparsers(dest="cmd", required=True)
-    for n in "setup list new kit stills check preview listen mix render patch finish join film motion".split():
+    for n in "setup list new kit stills check preview listen mix render patch finish join film motion opening hook deliver".split():
         q = S.add_parser(n)
         if n in ("motion", "stills", "check", "preview", "render", "patch", "finish"): q.add_argument("--wide", action="store_true")
         if n in ("join", "film"): q.add_argument("name"); q.add_argument("eps", nargs="+")
+        elif n in ("opening", "hook"): q.add_argument("eps", nargs="+"); q.add_argument("--quick", action="store_true")
+        elif n == "deliver": q.add_argument("src"); q.add_argument("out"); q.add_argument("--flat", action="store_true"); q.add_argument("--y", default="0.14")
         elif n not in ("setup", "list", "kit"): q.add_argument("ep")
         if n == "new": q.add_argument("--like", default="maintenance")
         if n in ("stills", "kit", "preview"): q.add_argument("--scale", default="0.35" if n == "preview" else "0.4")
@@ -197,6 +226,6 @@ if __name__ == "__main__":
         if n == "stills": q.add_argument("seconds", nargs="+"); q.add_argument("--cols", type=int, default=0)
         if n == "check": q.add_argument("--every", default="4")
         if n == "mix": q.add_argument("--no-words", action="store_true")
-        if n == "render": q.add_argument("--gentle", action="store_true"); q.add_argument("--chunk", type=int, default=200)
+        if n == "render": q.add_argument("--gentle", action="store_true"); q.add_argument("--old", action="store_true"); q.add_argument("--chunk", type=int, default=200)
         if n == "patch": q.add_argument("ranges", nargs="+")
     a = P.parse_args(); globals()["c_" + a.cmd](a)

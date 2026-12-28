@@ -19,4 +19,6 @@ Toon-shaded three.js in React Three Fiber, inked in post. You rarely change it; 
 - `userData={{ solid: "name" }}` names a moving thing for the collision check.
 - Two faces in the same place flicker: keep 1 cm between walls, 3-4 mm between a decal and its wall. Let walls reach 10 cm below the floor, or light leaks through the seam.
 - Point lights shine through walls: limit `distance`. A light that must stop at a wall is a `spotLight` with `castShadow`.
+- `raw` in a rig = a recorded pose (`char/motion.ts`); everything else of a rig still lies over it.
+- `core/blurProbe.tsx`, `core/contact.ts`, `core/sameplace.ts` measure the scene for the tools in `plan/`; an episode never calls them.
 - Keep the number of lights constant: fade the intensity, do not mount and unmount.

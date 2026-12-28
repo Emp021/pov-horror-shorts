@@ -5,16 +5,21 @@ the door, a text arrives, and the thing in front of you bends down to look at yo
 
 Everything is code and generated sound: Remotion + three.js for the picture, an AI voice service for the characters. No Blender, no game engine, no stock footage.
 
+![What is new in 1.5.0](docs/img/hero.jpg)
+
+**New in 1.5.0:** 3D sound for headphones, faces that live, hands that find their own grip, half the render time, and more. **[See every change, before and after](docs/WHATS-NEW.md)**.
+
 ## What it can do
 - **A real first-person body.** A walking, breathing camera; hands built around what they hold (a phone, a door lever, a flashlight, a bat), checked 60 times a second so that **nothing ever passes
   through them**.
 - **A phone that tells the story**: a live chat with typing dots, buzzes and big readable messages.
-- **Faces that are actually scary**, on characters that can stand, duck, lean in and lunge.
+- **Faces that are actually scary**, on characters that can stand, duck, lean in and lunge. The mouth follows the voice, the eyes follow you.
 - **Several voices**: you, the stranger, and what the stranger turns into, each with its own captions.
+- **3D sound for headphones**: he walks round behind you, and the sound stays in its place when you turn your head.
 - **Sound from where you stand**: your breath and heart up close, him in the corridor's echo, muffled until the door opens. A mixer that tells you whether a phone speaker will play it and
   whether every word is still understood.
 - **Stories in parts** with an A/B choice and a countdown, and one command that joins the parts into a full film.
-- **Two formats from one staging**: the vertical parts, and a 16:9 film with its own wide camera, end screen, cinema captions (`Name: line`, one colour per
+- **Three formats from one staging**: the vertical parts, the whole story as one Short, and a 16:9 film with its own wide camera, end screen, cinema captions (`Name: line`, one colour per
   speaker) and no black between the parts.
 - **A thumbnail made like a scene**: a face at the edge of a door, long fingers, three words, checked at the size a phone shows it.
 - **One tool for every step**: stills, checks, preview, sound, render with motion blur, patching, finishing.
@@ -31,11 +36,12 @@ Everything is code and generated sound: Remotion + three.js for the picture, an 
 | `references/` | story, first person, look, sound, production, engine |
 | `templates/` | a complete project: engine, first-person kit, an apartment, and the finished scene `maintenance` to copy from |
 | `scripts/new_project.py` | starts a project |
+| `docs/` | what is new, with pictures and clips |
 
 The scene's voices and sounds are not included (they belong to whoever makes them): `templates/src/episodes/maintenance/sounds.json` has every prompt, so you can make your own in a few minutes.
 
 ## Honest notes
-- It renders on your own computer: about an hour for a 75-second part on an old graphics card, much less on a new one.
+- It renders on your own computer: about half an hour for a 75-second part on an old graphics card, much less on a new one.
 - The AI that uses this skill cannot hear. It measures the sound well, but you must listen before you publish.
 - The rules come from measuring popular POV horror Shorts and from renders that were rejected. They are a starting point for your taste, not a promise of views.
 

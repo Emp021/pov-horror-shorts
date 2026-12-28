@@ -9,6 +9,7 @@ in `templates/`, each under its own license. Their notices must be kept in copie
 | three.js shader chunks (modified copies of `gradientmap_pars_fragment`, `map_fragment`, `lights_toon_pars_fragment`, `emissivemap_fragment` in the source, plus runtime string patches) | three.js authors | MIT | `templates/src/engine/mat/materials.ts`, `templates/src/engine/char/material.ts`, `templates/src/engine/core/shadows.ts` |
 | Mulberry32 (JavaScript form as published by bryc) | Tommy Ettinger | CC0 1.0 (credited as a courtesy) | `templates/src/engine/mat/paint.ts` |
 | FNV-1a string hash | Glenn Fowler, Landon Curt Noll, Kiem-Phong Vo | Public domain (credited as a courtesy) | `templates/src/engine/mat/paint.ts`, `templates/src/engine/char/Character3D.tsx` |
+| Motion recordings (five clips; the first line of each file names its recording) | Carnegie Mellon University Graphics Lab, mocap.cs.cmu.edu | free to use, also commercially; may not be resold as data | `templates/src/engine/mocap/` |
 | Poppins (fonts) | Indian Type Foundry | SIL Open Font License 1.1; see `templates/public/fonts/OFL-Poppins.txt`. Not covered by the MIT license. | `templates/public/fonts/` |
 
 `core/shadows.ts` replaces three.js's interleaved gradient noise with 0.0 at runtime; no noise code is included.
@@ -82,6 +83,11 @@ Mulberry32 is by Tommy Ettinger and is dedicated to the public domain under CC0 
 
 The FNV hash by Glenn Fowler, Landon Curt Noll and Kiem-Phong Vo is in the public domain. No notice is required; it
 is credited here as a courtesy.
+
+## CMU motion recordings
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. The clips in `templates/src/engine/mocap/` are poses worked out from its recordings;
+`templates/plan/motion.py` can fetch more of them from a public BVH conversion.
 
 ## Poppins
 

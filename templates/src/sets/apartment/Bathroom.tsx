@@ -100,7 +100,7 @@ const Seep: React.FC<{ k: number; t: number; light: number }> = ({ k, t, light }
   return <group position={[0, 0.006, 0.03]} userData={{ solid: false }}><mesh geometry={g[1]} material={coreMat("#6fa3b4", Math.round(0.34 * q * 100) / 100)} userData={{ outline: false }} /><mesh geometry={g[0]} material={coreMat("#0c1f27", 1)} position={[0, 0.0012, 0]} userData={{ outline: false }} /><mesh geometry={g[2]} material={coreMat("#cfeef2", Math.round(0.62 * q * 100) / 100, 0.6)} position={[0, 0.0024, 0]} userData={{ outline: false }} /></group>;
 };
 const Room: React.FC<{ curtain: number; t: number; on: number; ghost?: boolean; open: number; turn: number; who: number; level: number }> = ({ curtain, t, on, ghost, open, turn, who, level }) => {
-  const zc = (Z1 - 0.07) / 2, dep = -0.07 - Z1, tz = -(BATH.tub + 0.035), tl = -Z1 - BATH.tub, side = W - BATH.w / 2;
+  const zc = (Z1 - 0.07) / 2, dep = -0.07 - Z1, tz = -(BATH.tub + 0.035), tl = -Z1 - BATH.tub - 0.03 /* ends inside the front panel: level with its face the two flickered */, side = W - BATH.w / 2;
   return (
     <group>
       <Tiled floor w={W * 2} h={dep} p={[0, 0, zc]} r={[-Math.PI / 2, 0, 0]} /><M g={boxG(W * 2, 0.08, dep + 0.2)} c="#3a4644" p={[0, -0.045, zc]} cast={false} />

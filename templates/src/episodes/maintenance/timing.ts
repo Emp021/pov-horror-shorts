@@ -1,7 +1,7 @@
 // Every moment of the episode in one place, in seconds. Picture, captions, sound and checks all read it: move a beat HERE.
 // Word onsets come from the voice takes' own alignment (`python plan/pov.py listen <episode>` prints where the sound starts).
 import type { Line } from "../../pov/overlay";
-export const T = { knocks: [0.3, 0.72, 1.14], reach: 2.85, open: 3.8, opened: 4.9, buzz: 9.05, up: 9.25, typing: 9.5, msg: 10.4, bend: 12.4, down: 13.15, choice: 17.1, lunge: 20.1, dark: 20.42, end: 21.0, tag: 3.5 };
+export const T = { knocks: [0.3, 0.72, 1.14], reach: 2.85, open: 3.8, opened: 4.9, buzz: 9.05, up: 9.25, typing: 9.5, msg: 10.4, bend: 12.4, down: 13.15, texting: 15.91, choice: 17.1, lunge: 20.1, dark: 20.42, end: 21.0, tag: 3.5 };
 /** each voice line: which take (audio/maintenance/voice/<take>.mp3), where it starts in the picture, its piece of the take [from, to],
  *  and its words (`pov.py mix` checks that each one can still be understood in the finished mix; "" = a scream) */
 export const VOICE = [

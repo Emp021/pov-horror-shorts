@@ -1,0 +1,69 @@
+# What is new in 1.5.0
+
+Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click the links to the clips.
+
+![A living face, the headphone notice, a hand that found its own grip, the library](img/hero.jpg)
+
+| | Before | Now |
+|---|---|---|
+| Sound | left and right | [a place in the room, for headphones](#3d-sound-for-headphones) |
+| The monster's face | one still painting | [speaks, looks, twitches](#faces-that-live) |
+| A new object in the hand | every finger placed by hand | [the hand finds its own grip](#hands-that-find-their-own-grip) |
+| A later part | needs part 1 | [works alone](#every-part-works-alone) |
+| The whole story | a 16:9 film | [the film and one vertical Short](#the-whole-story-as-one-short) |
+| Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
+| Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
+
+## 3D sound for headphones
+A sound gets a place and stays there when you turn your head. He can walk round behind you while you read a message.
+
+[![A sound walks round the head](img/3d-sound.gif)](clips/3d-sound_use-headphones.mp4)
+
+**[Listen to it, with headphones](clips/3d-sound_use-headphones.mp4)**: left, right, behind, above, and once around you.
+
+Every video says so in its first seconds, over the running story and never on a title card ([clip](clips/headphone-notice.mp4)):
+
+![The headphone notice in a Short and in a film](img/headphone-notice.jpg)
+
+## Faces that live
+The mouth follows the voice, the eyes hold you and drop to your phone on "texting?", and a corner of the mouth jerks now and then.
+
+[![Before and after, side by side](img/living-face.gif)](clips/living-face_before-after.mp4)
+
+**[Watch it with sound](clips/living-face_before-after.mp4)**
+
+![Details of the living face](img/living-face_details.jpg)
+
+## Hands that find their own grip
+Describe an object with a few simple shapes, and the hand works out how to hold it. A check measures both hands at every stage of closing: never through the object, and touching it when closed.
+
+![The hand takes eight things](img/grips.gif)
+
+![Eleven objects, seen from the other side](img/grips.jpg)
+
+## Every part works alone
+Most people meet part 4 in the feed without ever having seen part 1. Moments that are already finished go in front, with no new 3D render.
+
+![The first five seconds, before and after](img/works-alone_before-after.jpg)
+
+## The whole story as one Short
+Only the frames that carried a tag or a card are drawn again, and the parts run on without black between them.
+
+![Tag and card, before and after](img/whole-short_before-after.jpg)
+
+## Dark scenes
+Look at the wallpaper on the left and at the floor. Squeezed the way YouTube does it, 10-20% more contrast is left in dark detail. A modest gain, not a miracle.
+
+![A dark hallway, before and after](img/dark_before-after.jpg)
+
+## The library
+Any monster in any room, with any of six scares, in one line of code. For trying out ideas: a new story still gets its own new monster and new places.
+
+![Two rooms, empty and with the stranger](img/library.jpg)
+
+## The tension meter
+Marks the seconds where nothing new happens. A hint for where to look, not a verdict.
+
+![A finished part, second by second](img/tension-meter.png)
+
+Everything else is in the [changelog](../CHANGELOG.md).

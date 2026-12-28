@@ -17,7 +17,11 @@ def picture(f):
     o = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-vf", f"trim=start_frame={int(s * 30)},scale=320:-1,blackdetect=d=0.06:pix_th=0.04:pic_th=0.995", "-an", "-f", "null", "-"], env=ENV, capture_output=True, text=True).stderr
     for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", o):
         if float(b) * 30 >= n - 2.5: return round(float(a) * 30)
-    return n
+    # one or two black frames are too short for blackdetect: measure the last pictures one by one
+    q = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-vf", f"trim=start_frame={n - 6},scale=64:36,format=gray", "-an", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], env=ENV, capture_output=True, check=True).stdout
+    top = np.frombuffer(q, np.uint8).reshape(-1, 64 * 36).max(1); k = n
+    while k > n - len(top) and top[k - n - 1] <= 24: k -= 1
+    return k
 vids = [f"out/{e}/wide/silent.mp4" for e in eps]; keep = [picture(v) for v in vids[:-1]] + [frames(vids[-1])]; lens = [k / 30 for k in keep]; at = np.concatenate([[0], np.cumsum(lens)]); total = at[-1]
 # ---- sound: everything after a part's last picture runs on under the next part, fading
 mix = np.zeros((int((total + 3) * SR), 2)); SPILL = 1.1

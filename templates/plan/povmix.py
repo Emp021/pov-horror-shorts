@@ -8,7 +8,7 @@
 Buses: me (my breath, heart, clothes: dry, close) | you (my own voice) | room (what I touch and tread on) | voice (someone here)
        out (behind a door or a wall, in the corridor's echo) | monster (close, distorted) | score (tension, hits)
 Levels are dB of the sound's own peak (or RMS for speech). Times are seconds in the episode."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import povcfg
@@ -19,8 +19,17 @@ db = lambda d: 10 ** (d / 20)
 
 def load(f, start=0.0, dur=None, af=None):
     """a piece of a sound file as mono samples; af = an ffmpeg filter chain"""
-    c = ["ffmpeg", "-v", "error", "-ss", str(start), *(["-t", str(dur)] if dur else []), "-i", f, *(["-af", af] if af else []), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
-    return np.frombuffer(subprocess.run(c, check=True, capture_output=True, env=ENV).stdout, np.float32).astype(np.float64)
+    # decoded pieces are kept in out/sndcache (name = the file, its date and size, and every setting), so a second mix takes seconds
+    st = os.stat(f); key = hashlib.sha1(repr((os.path.abspath(f), st.st_mtime_ns, st.st_size, start, dur, af, SR)).encode()).hexdigest()[:20]; hit = f"out/sndcache/{key}.npy"
+    if os.path.isfile(hit):
+        try: return np.load(hit).astype(np.float64)
+        except Exception: pass
+    c = ["ffmpeg", "-v", "error", "-threads", "1", "-ss", str(start), *(["-t", str(dur)] if dur else []), "-i", f, *(["-af", af] if af else []), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
+    x = np.frombuffer(subprocess.run(c, check=True, capture_output=True, env=ENV).stdout, np.float32); os.makedirs("out/sndcache", exist_ok=True); tmp = f"{hit}.{os.getpid()}.npy"
+    np.save(tmp, x)
+    try: os.replace(tmp, hit)
+    except OSError: pass
+    return x.astype(np.float64)
 def fade(x, a=0.004, b=0.04):
     x = x.copy(); n, m = max(1, int(a * SR)), max(1, min(len(x), int(b * SR))); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m); return x
 def warm(x, k=3.0):
@@ -30,6 +39,9 @@ def curve(n, t, v): return np.interp(np.arange(n) / SR, t, v)
 def _ir(rng, secs, bright, pre):
     n = int(secs * 1.5 * SR); t = np.arange(n) / SR; h = rng.standard_normal((n, 2)) * np.exp(-6.9 * t / secs)[:, None]
     k = np.exp(-np.arange(200) * bright); k /= k.sum(); h = np.stack([np.convolve(h[:, c], k)[:n] for c in (0, 1)], 1); h = np.concatenate([np.zeros((int(pre * SR), 2)), h]); return h / np.sqrt((h ** 2).sum(0))
+def _smooth(x, n):
+    """a moving average over n samples, centred"""
+    c = np.cumsum(np.concatenate([[0.0], np.pad(x, (n // 2, n - n // 2 - 1), mode="edge")])); return (c[n:] - c[:-n]) / n
 def _verb(x, h, wet):
     n = len(x) + len(h); return x + wet * np.fft.irfft(np.fft.rfft(x, n, axis=0) * np.fft.rfft(h, n, axis=0), n, axis=0)[:len(x)]
 def lead_of(him, rest, a, b):
@@ -46,10 +58,11 @@ class Mix:
     def __init__(self, ep, film=False):
         self.ep, self.dir, self.lib, self.film = ep, f"audio/{ep}", f"audio/{library(ep)}", film; e = json.load(open(f"{self.dir}/events.json", encoding="utf8"))
         self.T, self.VOICE, self.steps, self.heavy = e["T"], e["VOICE"], e["steps"], e.get("heavy", []); self.N = int((self.T["end"] + 0.5) * SR)
-        self.bus = {k: np.zeros((self.N, 2)) for k in ("me", "room", "out", "score", "voice", "monster", "you")}; self.duck = np.ones(self.N); self.quiet = []
+        self.bus = {k: np.zeros((self.N, 2)) for k in ("me", "room", "out", "score", "voice", "monster", "you", "music")}; self.duck = np.ones(self.N); self.quiet = []
     def _file(self, kind, name):
-        for x in (".wav", ".mp3", ".flac", ".ogg"):
-            if os.path.isfile(f"{self.lib}/{kind}/{name}{x}"): return f"{self.lib}/{kind}/{name}{x}"
+        for lib in (self.lib, *(f"audio/{d}" for d in sorted(os.listdir("audio")) if os.path.isdir(f"audio/{d}/{kind}") and f"audio/{d}" != self.lib)):   # its own story first, then every other one: a sound made once can be used everywhere
+            for x in (".wav", ".mp3", ".flac", ".ogg"):
+                if os.path.isfile(f"{lib}/{kind}/{name}{x}"): return f"{lib}/{kind}/{name}{x}"
         sys.exit(f"missing sound: {self.lib}/{kind}/{name}.mp3  (what it should be: src/episodes/{self.ep}/sounds.json)")
     def sfx(self, name, start=0.0, dur=None, af=None): return load(self._file("sfx", name), start, dur, af)
     def take(self, v, af=None):
@@ -84,8 +97,8 @@ class Mix:
     # ---- the whole
     def master(self, watch=None, lufs=-14):
         T = self.T; rng = np.random.default_rng(5); w = {k: _verb(self.bus[k], _ir(rng, *SPACES[k][:3]), SPACES[k][3]) for k in ("room", "out", "voice", "monster", "you", "score")}; w["me"] = self.bus["me"]
-        k = int(0.12 * SR); d = np.convolve(np.pad(self.duck, k, mode="edge"), np.ones(k) / k, "same")[k:-k][:, None]
-        him = w["out"] + w["voice"] + w["monster"] + w["you"]; rest = (w["me"] + w["room"] + w["score"]) * d; mix = him + rest; tt = np.arange(self.N) / SR
+        k = int(0.12 * SR); d = _smooth(self.duck, k)[:, None]
+        him = w["out"] + w["voice"] + w["monster"] + w["you"]; slow = _smooth(_smooth(self.duck ** 0.8, int(0.25 * SR)), int(0.25 * SR))[:, None]; rest = (w["me"] + w["room"] + w["score"]) * d + self.bus["music"] * slow; mix = him + rest; tt = np.arange(self.N) / SR
         for a, b in self.quiet: mix = mix * np.interp(tt, [0, a, a + 0.07, b - 0.004, b, tt[-1]], [1, 1, 0.05, 0.05, 1, 1])[:, None]
         mix = mix[: int(T["end"] * SR)]; n = int(0.12 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]
         print("speech over everything else (wanted: 6 dB or more):")

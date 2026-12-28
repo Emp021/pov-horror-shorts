@@ -35,7 +35,7 @@ export const Lever: React.FC<{ turn: number; back?: boolean }> = ({ turn, back }
     <group position={[0, 0, 0.062]} rotation={[0, 0, (back ? -1 : 1) * turn]}><M g={rbox(0.135, 0.022, 0.018, 0.008)} c={BRASS} tex="metal" p={[(back ? 1 : -1) * 0.052, 0, 0]} /></group>
   </group>
 );
-const Door: React.FC<{ a: number; turn: number; rattle: number; bolt: number }> = ({ a, turn, rattle, bolt }) => (
+export const Door: React.FC<{ a: number; turn: number; rattle: number; bolt: number }> = ({ a, turn, rattle, bolt }) => (
   <group position={[DOOR.hinge, 0, DOOR.z + 0.005]} rotation={[0, -a - rattle, 0]} userData={{ solid: "door" }}>
     <M g={rbox(DOOR.w - 0.012, DOOR.h - DOOR.gap - 0.01, 0.045, 0.006)} c={LEAF} tex="paint" bump={0} p={[DOOR.w / 2, DOOR.gap + (DOOR.h - DOOR.gap) / 2, 0]} />
     {[1, -1].map((s) => <group key={s}>{[[0.23, 1.5, 0.27, 0.72], [0.69, 1.5, 0.27, 0.72], [0.23, 0.48, 0.27, 0.62], [0.69, 0.48, 0.27, 0.62]].map(([x, y, w, h], i) => <group key={i} position={[x, y, s * 0.0225]}><M g={rbox(w + 0.05, h + 0.05, 0.012, 0.005)} c="#2f6c6c" tex="paint" bump={0} /><M g={rbox(w, h, 0.024, 0.01)} c={LEAF} tex="paint" bump={0} /></group>)}</group>)}

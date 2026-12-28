@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.5.0
+Ten steps in one: what three finished stories and their first viewers taught. Pictures: [docs/WHATS-NEW.md](docs/WHATS-NEW.md).
+- **3D sound for headphones** (`plan/space.py`): a sound gets a place in the room and stays there when the head turns. The example is mixed this way. **`pov.py deliver`** lays a small "Use headphones" line over the opening.
+- **Living faces**: the mouth follows the voice (`plan/lips.py`), the eyes hold the viewer, small twitches (`src/pov/life.ts`).
+- **Hands find their own grip** on new objects (`src/pov/autogrip.ts`): eleven objects ready, both hands, tested at every stage of closing. New hand-made grip: pushing a button.
+- **The whole story as one vertical Short** (`plan/full_short.py`), without tags, cards or black between the parts, and its tall cover (`plan/cover.py`).
+- **Dark scenes survive YouTube better** (`plan/dark.py`, part of `deliver`).
+- **Half the render time**: `pov.py render` adds up the motion blur on the graphics card (`plan/fast_render.mjs`); `--old` keeps the old way. The blur is also measured, so a forgotten `movers` point no longer leaves copies.
+- **New checks**: surfaces that flicker and things that float (`plan/touch_check.mjs`); it found and we fixed two flickering tub surfaces in the bathroom.
+- **The library** (`src/library/stage.tsx`, `plan/library.py`): any monster in any room with any of six scares, and a page to browse. Rule: a new story still gets a new monster and new places.
+- **The story**: the share moment (`plan/share.py`), three openings side by side (`plan/openings.py`), two real endings after the last choice.
+- **Recorded human movement** (`src/engine/char/motion.ts`, `plan/motion.py`): five clips, and a search through 2,435 free recordings.
+- **Hints, not verdicts**: a tension meter (`plan/tension.py`), and real viewer numbers side by side (`plan/viewers.py`).
+- Mixing again takes seconds (decoded sounds are kept); a sound made for one story is found by all.
+- `pov.py new` works from any episode, also from one with a film version.
+
+## 1.4.0
+Every part works alone.
+- **New rule**: by second 5 a stranger knows what is after them, what the rule is, and why they do the next thing (`references/story.md`, "Every part works alone"). Later parts get a setup of 3-5 s from real moments of the part before, ordered so that the next line is an answer.
+- `hook.py`: several lines in front, a line after the cut, a caption that leaves at a cut (`until`), pieces that keep their own voice.
+
+## 1.3.0
+A stronger first second, from real "stayed to watch" numbers.
+- **New rule: every part opens on a whole spoken sentence**, the premise in 6-9 words, first word by 0.25 s (`references/story.md`, "The first line", with the measurements and their limits).
+- **`pov.py opening`** checks the first three seconds of any video: sound, first word, words in 2 s, dead time, brightness, and a sheet to look at.
+- **`pov.py hook`** gives a finished Short a new opening from lines and pictures that already exist, without a 3D render.
+- The example scene `maintenance` still opens the old way.
+
 ## 1.2.1
 - New in `references/production.md`: "On the channel" - title and thumbnail as one hook, the order of release, upload defaults, the limit on covers, the safe area of a channel cover.
 

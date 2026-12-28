@@ -14,6 +14,7 @@ Python packages, from this skill's folder:
 ```
 python -m pip install -r requirements.txt
 ```
+ffmpeg must have the `zscale` filter (`ffmpeg -filters` lists it; the "full" builds do), `pov.py deliver` needs it.
 `faster-whisper` downloads its speech model (~500 MB) the first time `mix` checks the words.
 
 If `python` opens the Microsoft Store on Windows: Settings > Apps > Advanced app settings > App execution aliases > turn off python.exe.
@@ -43,14 +44,17 @@ To hear the example scene, make the sounds listed in `src/episodes/maintenance/s
 `python plan/pov.py listen maintenance`, and move the start times in `timing.ts` and `mix.py` to where your files really start. Then:
 ```
 python plan/pov.py mix maintenance
+python plan/lips.py maintenance
 python plan/pov.py render maintenance
 python plan/pov.py finish maintenance
+python plan/pov.py deliver out/maintenance/maintenance.mp4 out/maintenance/maintenance_upload.mp4
 ```
+`lips.py` measures the mouth from YOUR voice files.
 
 ## 5. When it does not work
 | Problem | Fix |
 |---|---|
-| a render stops or hangs | run it again: finished chunks are kept, hung ones are killed after 8 minutes |
+| a render stops or hangs | run it again: finished chunks are kept, a hung one is stopped and tried again |
 | the computer crawls while rendering | `render EP --gentle` |
 | black patches in single frames | two renders shared the graphics card: never start one outside `pov.py`; `patch` those frames |
 | "missing sound" | the file name must match `sounds.json` exactly |

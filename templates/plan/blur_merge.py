@@ -17,7 +17,8 @@ size = w * h * 3 // 2  # yuv420p
 vf = (([f"eq=gamma={a.gamma}"] if a.gamma != 1 else []) + ["scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int", "format=yuv420p"])
 tag = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.sub, *(["-vf", ",".join(vf)] if vf else []), "-f", "rawvideo", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-"], stdout=subprocess.PIPE, bufsize=size * 4)
-enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}", "-r", str(a.fps), "-i", "-",
+enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}", "-r", str(a.fps), *tag[:4], "-i", "-",  # the raw frames ARE limited bt709 by now: untagged, ffmpeg converts the matrix a second time and reds come out dull
+                       
                         "-c:v", "libx264", "-crf", a.crf, "-preset", "medium", "-pix_fmt", "yuv420p", *tag, a.out], stdin=subprocess.PIPE)
 done = 0
 for n in plan:

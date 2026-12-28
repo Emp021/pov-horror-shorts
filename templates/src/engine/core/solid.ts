@@ -248,3 +248,7 @@ export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera):
   }
   return hits;
 };
+
+/** for core/contact.ts */
+export const solidTools = { trisOf, cross, label, isSolid };
+export type SolidMesh = Mesh;

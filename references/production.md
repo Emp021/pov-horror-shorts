@@ -6,18 +6,24 @@
 | Checks | `pov.py check EP` | ALL PASSED. Again after ANY change of timing or pose |
 | Motion | `pov.py motion EP` | nothing silly between the beats, no prop that pops, no dead stretch |
 | Sound | `pov.py mix EP` | no LOW, no LOST, nothing wanted at 15+ |
-| Final | `pov.py render EP` (`--gentle` keeps the PC usable) | about 0.7-1 s per exposure on an old GPU, 2.3 exposures a frame: an hour for 75 s |
+| Final | `pov.py render EP` (`--gentle` keeps the PC usable) | about 0.4 s per exposure on an old GPU: half an hour for 75 s. `--old` = by screenshots, twice as long |
+| Opening | `pov.py opening EP` | ok, and the sheet looked at: it cannot see a dull picture |
 | Join | `pov.py finish EP` | -14 LUFS, peak <= -1 dBFS in the MP4, only the final cut to black, L* 13-20 |
 | Fix | `pov.py patch EP 44-99` then `finish` | only when timing did not change |
+| Pace | `python plan/tension.py EP` | every marked stretch looked at; a hint, never a verdict |
 | Film | `pov.py film NAME EP1 EP2 ... END` | no black between the parts, every caption readable, both listed below |
 | Vertical film | `pov.py join NAME EP1 EP2 ...` | |
+| Whole Short | `plan/full_short.py clean`, `join`, then `plan/hook.py NAME`, `plan/full_check.py NAME` | no tag, no card before the last one, no black between the parts |
 | Thumbnail | `plan/thumbs.py A B`, `--final` | reads at 120 px wide |
+| **Deliver** | `pov.py deliver IN OUT` | once per file, the last encode; the notice lies on no face, tag or caption |
 
 - **One render on the GPU at a time.** `pov.py` takes the lock; never start a second one by hand.
+- **The fast render** adds the exposures up on the graphics card and photographs text only when it changes; the picture is the same (checked: no visible pixel differs from the screenshot route). It stops by itself at an overlay it cannot copy exactly. A new kind of overlay: once with `FAST_PROOF=1`.
 - The render resumes: finished chunks are kept as long as nothing in `src/` or `public/` changed.
 - Run long renders in the background and mix the sound meanwhile: once the timing is fixed, picture and sound do not depend on each other.
 - **Look at the finished file, frame by frame, where hands move and where he moves.** `finish` flags odd frames; each needs a look, most are fast moves.
-- Motion blur is planned from how far things move on screen (1 exposure when still, up to 20). A thing that moves by itself needs a point in `movers`.
+- Motion blur is planned from how far things move on screen (1 exposure when still, up to 20). A thing that moves by itself needs a point in `movers`; before a render `plan/blur_auto.mjs` also measures what
+  really moves and raises the plan where something fast was forgotten. It sees movement only: what switches (a counter, a lamp) needs `stepped(t)`.
 
 ## The film for YouTube (16:9)
 1. In `Episode.tsx`: `film: { end: seconds }` (cut 0.3 s after the last jolt; the next part starts at once), `camAt(t, wide)`, `viewerAt(t, wide)`; `World` gets `wide`. The tag, the captions and the A/B card are left out by themselves; `over` can add a
@@ -36,9 +42,39 @@
    (`ffmpeg -vf blackdetect`).
 Both formats together cost about twice the render time of one.
 
+## The whole story as one vertical Short
+Out on the same day as the film, a few hours later. From finished parts; only the frames that carried a tag or a card are drawn again.
+1. `python plan/full_short.py plan EP1 EP2 ...` lists them, `clean EP1 EP2 ...` renders them (`<id>Clean`), `join NAME EP1 EP2 ...` cuts each part at its last picture and lets its sound roll on. It needs `out/EP/silent.mp4` and the film's sound (`film` in the episode).
+2. Its opening: `story/hooks/NAME.json`, then `python plan/hook.py NAME`. Another one than part 1's.
+3. `python plan/full_check.py NAME`: sheets of the whole, of every join, of the opening and the end, and the black gaps (only the last one may be there). `plan/full_seams.py` compares the pictures at the splices.
+4. The cover: `python plan/cover.py`, from the film's thumbnail.
+
+## The last step: deliver
+`pov.py deliver IN OUT` for every Short, the whole Short and the film; it refuses a file that has been through already. In one encode:
+- **The notice**: a headphone sign and two short lines at 14% of the height (top left in 16:9), 0.4-3.8 s, fading in and out over the running story. Something in its way: `--y 0.2`. A mix that is not 3D: `--flat`.
+- **The dark curve** (`plan/dark.py`): brightness only. Squeezed the way YouTube does it, 10-20% more contrast is left in dark detail and fewer blocks turn to mud (22 -> 13%, 8 -> 3%, 13 -> 11%, 12 -> 10% in four scenes). A modest gain, not a miracle. What did not help: grain, a cleaner master alone, a still paper texture.
+Compare later renders with `out/EP/EP.mp4`, never with a delivered file: its tones are different on purpose.
+
+## The tension meter
+`python plan/tension.py EP` scores a finished video second by second (sound, movement, something new) and marks slow stretches. It finds planted boring seconds within half a second, and in twelve finished parts it pointed at held phone messages, A/B cards and long stares.
+It knows rules, not viewers: a quiet look can be the best second of the film. It cannot judge an opening (`pov.py opening` does) and says nothing about narrated videos.
+
+## What the viewers did
+`python plan/viewers.py` prints views, stayed-to-watch, watched and shares per part from tables you export from YouTube Studio (folder in `pov.config.json`, ids in `story/published.json`; both stay on your computer). Under 500 views it says nothing yet. Compare parts with the part before, not with another channel.
+
+## A stronger opening without a render
+`pov.py hook EP` puts a line and pictures that already exist in front of a finished Short; about a minute a part. Best is still to stage the first line in the scene itself.
+1. Write `story/hooks/EP.json` (the recipe is at the top of `plan/hook.py`): a voice file with its word times, one to three pieces of finished parts, 1.5-2.5 s in all.
+2. If the story's own first seconds are strong and only silent, make them the piece and `start` where it ends: the line then lies over them and nothing is cut.
+3. `pov.py hook EP --quick`, then `python plan/opening.py out/EP/hook/quick.mp4`, and LOOK at the sheet. The numbers do not see: an old caption or the A/B card in a piece (move `a`, `b`), the part tag (zoom past it), a dark first frame, a caption on a mouth (`y`).
+4. A first word that the check does not hear is too soft: `"duck": -15`, `"db": 2`, or begin with another sentence.
+5. Without `--quick`: `out/EP/EP_hook.mp4`. The film keeps its own opening.
+
 ## Small changes stay small
 The user will ask for changes after they have seen the finished film. Almost none needs a new render: captions, cuts, order, sound and loudness come from `mix` and `film` in minutes; a wrong moment is a `patch` of its frames
 (60 frames: about 6 minutes). Say so, with the time, before you start. Leave what they liked untouched (compare the files), and test stills in a second bundle (`--bundle out/bundle_test`) while something else renders.
+
+Two versions of one film: `python plan/sheet.py same NEW.mp4 OLD.mp4 out.jpg` lists every stretch that differs and draws the worst places. It finds a card or a changed shot; something as small as the part tag escapes it.
 
 ## The channel as a brand
 - **One main character through every story**, although nobody ever sees them in it: same hands, sleeves, voice and caption colour. Their face belongs on the logo and the banner only.

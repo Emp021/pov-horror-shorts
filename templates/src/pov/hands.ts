@@ -160,3 +160,17 @@ export const boltGrip = (): HandGeo => {
   parts.push(pad([0.03, -0.05, 0.0655], [0.039, 0.034, 0.0165], [24, 0, -14]), pad([0.022, -0.076, 0.081], [0.032, 0.033, 0.0175], [38, 0, -8]));
   return (boltHand = { skin: join(parts), nails: join(nails), wrist: V([0.018, -0.104, 0.104]), back: V([0.1, -0.68, 0.73]).normalize() });
 };
+
+let pokeHand: HandGeo | null = null;
+/** the RIGHT hand pushing a button with its index finger. Frame: the point the fingertip touches, +z out of the surface, +y up */
+export const pokeGrip = (): HandGeo => {
+  if (pokeHand) return pokeHand;
+  const parts: THREE.BufferGeometry[] = [], nails: THREE.BufferGeometry[] = [], r = 0.0088, tip = r * 0.9 + 0.0009;
+  parts.push(finger([[0.006, -0.004, 0.118], [0.004, 0.0075, 0.094], [0.002, 0.0105, 0.066], [0.0008, 0.0085, 0.038], [0, 0.0028, tip + 0.009], [0, 0, tip]], r, 0.9));
+  nails.push(nail([0, 0.0006, tip + 0.0012], [0, -0.18, -1], [0, 1, 0], r * 0.92));
+  // the other three curl into the palm
+  [[0.0245, 0.0092, 0.0], [0.0435, 0.0089, -0.004], [0.061, 0.008, -0.01]].forEach(([x, q, y]) => parts.push(finger([[x, y - 0.004, 0.122], [x, y + 0.008, 0.099], [x, y + 0.006, 0.076], [x - 0.001, y - 0.01, 0.0655], [x - 0.002, y - 0.026, 0.074], [x - 0.003, y - 0.031, 0.09]], q, 0.94)));
+  parts.push(pad([0.031, -0.0105, 0.13], [0.0415, 0.0165, 0.036], [10, 0, 0]), pad([0.028, -0.0185, 0.158], [0.032, 0.0165, 0.032], [16, 0, 0]));
+  parts.push(finger([[0.004, -0.024, 0.152], [-0.0105, -0.0225, 0.13], [-0.0115, -0.0215, 0.108], [0.001, -0.0235, 0.088], [0.016, -0.0255, 0.077]], 0.0104, 0.92));
+  return (pokeHand = { skin: join(parts), nails: join(nails), wrist: V([0.026, -0.027, 0.185]), back: V([0.14, -0.42, 1]).normalize() });
+};

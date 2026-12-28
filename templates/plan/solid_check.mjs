@@ -12,7 +12,7 @@ const has = (k) => process.argv.includes("--" + k);
 const entry = arg("entry", "src/index.tsx");
 const out = arg("out", "out/solid");
 const every = Number(arg("every", "3"));
-const allow = arg("allow") ? JSON.parse(fs.readFileSync(arg("allow"), "utf8")) : [];
+const allow = arg("allow") ? JSON.parse(fs.readFileSync(arg("allow"), "utf8")).filter((a) => !a.kind) : []; // entries with a kind belong to touch_check.mjs
 for (const a of allow) if (!a.why) throw new Error("every entry of the allow file needs a why: " + JSON.stringify(a));
 const bundleDir = path.resolve(arg("bundle", "out/bundle_" + path.basename(path.dirname(entry))));
 fs.mkdirSync(out, { recursive: true });

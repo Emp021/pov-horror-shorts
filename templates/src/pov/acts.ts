@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { Cam } from "../engine/core/shadows";
 import type { V3 } from "../engine/types";
 import { camFrame, ease, sleeveOf, V } from "./fp";
-import { boltGrip, leverGrip, palmGrip, phoneGrip, rodGrip } from "./hands";
+import { boltGrip, leverGrip, palmGrip, phoneGrip, pokeGrip, rodGrip } from "./hands";
 import type { Arm, Held } from "./types";
 
 export const rot = (x: number, y: number, z: number) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z));
@@ -68,4 +68,12 @@ export const holdRod = (cam: Cam, u: number, side: "L" | "R" = "R", radius = 0.0
   const m = inCam(cam, [s * (0.075 + out), -0.5 + 0.35 * u, -0.36], [aim[0] * d - 0.7 * (1 - u), s * aim[1] * d, 0]).multiply(ALONG);
   const held: Held = { m, hand: rodGrip(radius, side) };
   return { arm: u > 0 ? { held, sleeve: sleeveOf(cam, side, held, [0.26, -0.46, 0.06], 0.0295) } : null, m };
+};
+/** the RIGHT index finger pushes a button again and again. face = the button's face at t (+z out of it, already pushed in), push = 0..1
+ *  how hard it is pressed now; the hand arrives by `on`, hovers 2 cm off between pushes, and leaves from `off` toward the viewer and down */
+export const pokeButton = (cam: Cam, t: number, face: THREE.Matrix4, push: number, on: number, off: number): Arm | null => {
+  if (t <= on - 0.5 || t >= off + 0.45) return null;
+  const go = ease(t, off, off + 0.45), m = blend(inCam(cam, [0.3, -0.62, -0.24], [-0.4, 0, 0.1]), face.clone().multiply(move(0.03 * go, -0.5 * go, 0.021 * (1 - push) + 0.2 * go)).multiply(rot(0.42, 0.16, 0)), ease(t, on - 0.5, on - 0.06));
+  const held: Held = { m, hand: pokeGrip() };
+  return { held, sleeve: sleeveOf(cam, "R", held) };
 };
