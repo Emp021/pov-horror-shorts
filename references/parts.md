@@ -2,7 +2,7 @@
 
 <!-- written by `python plan/parts.py page` from plan/parts.json, do not edit -->
 Before a video is built, the agent goes through this whole list (`python plan/parts.py review KEY`) and decides on every line; the tools refuse to build and to render until that is done and
-the parts it chose are really found in the scenes. 19 parts are compulsory for every video, 31 as soon as the story has the thing they are for, 3 work by themselves.
+the parts it chose are really found in the scenes. 19 parts are compulsory for every video, 31 as soon as the story has the thing they are for, 4 work by themselves.
 
 ## The whole story (asked once per story: `review STORY`)
 | Part | Use it | How |
@@ -74,6 +74,7 @@ the parts it chose are really found in the scenes. 19 parts are compulsory for e
 | **One sound the picture cannot show** (`behind-you`) | when something can be near the viewer without being seen | a slow path behind the viewer, a breath at one ear that stops: `with x.at(lambda t: ...)` or `x.near(...)` · [sound.md](sound.md) |
 | **The first-person sound set** (`sound-kit`) | when the part has steps, breath, cloth, a heart, a riser, bones or a boom | `Kit` (plan/povkit.py), steps from the picture · [sound.md](sound.md) |
 | **Music at chosen moments, real silence between** (`music`) | when the story has a tune of its own (a radio, a toy) or a quiet stretch needs it | cues at the start, the turn and the ending; one melody per story · [sound.md](sound.md) |
+| **Every effect is heard, also on a phone** (`effects-heard`) | built in | `pov.py mix` measures it, `finish` refuses on "never heard"; left on purpose: plan/heard.py EP ok · [sound.md](sound.md) |
 | **Every word understood, nothing lost on a phone** (`words-heard`) | **always** | `pov.py mix EP`: no LOW, no LOST · [sound.md](sound.md) |
 
 ## Checks and render

@@ -39,7 +39,14 @@ riser -7, boom -9 then -4, lunge -2.5. Speech by RMS: people -18, creature -16.5
 - No room tone, hiss or music bed: they read as faults. Tension is a drone that moves.
 
 `mix` then prints: the lead of every line over the rest (6 dB or more), what a phone plays (above 250 Hz; 0-10 under the speech = heard, 15+ = lost), and whether speech recognition
-still understands each word. All three must be clean before you render the sound into the film. You cannot hear it: say so, and ask the user to listen on headphones and on a phone.
+still understands each word, and whether every effect is heard (below). All of them must be clean before you render the sound into the film. You cannot hear it: say so, and ask the user to listen on headphones and on a phone.
+
+### Is every effect heard? (`plan/heard.py`, runs by itself in `mix`)
+Every `x.put(...)` that is not speech is compared with everything else at that moment, in the range a phone plays (250 Hz - 10 kHz), and reported by the name of its recording.
+- **FAIL never heard**: in none of its places louder than the rest. `pov.py finish` refuses. Raise it, move it into a pause, take a brighter piece, or leave it out of `mix.py`.
+- **LOOK hardly heard / lost at 5.4 s**: decide. A quiet step under a voice is fine; a knock that tells the story is not.
+- On purpose? `python plan/heard.py EP ok "name" "why"`.
+- `watch` stays useful for the moments that carry the story. Music and speech are not in this list. It cannot tell whether a sound is the right one: listen.
 
 ## 3D for headphones (`plan/space.py`; the example does it)
 A sound gets a PLACE and stays there when the head turns. `pov.py mix` prepares what it needs (once per computer the "pair of ears" out of the render browser, per episode the head's movement).

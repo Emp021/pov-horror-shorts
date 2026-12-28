@@ -1,4 +1,4 @@
-# What is new in 1.7, 1.6 and 1.5.0
+# What is new in 1.8, 1.7, 1.6 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -14,9 +14,16 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 | Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
 | Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
 
+## New in 1.8: every effect is heard
+We measured 15 of our own finished parts. Of 267 effects, 6 could not be heard at all: they lay under a voice, the score or a louder effect, and nobody had noticed. Now `pov.py mix` compares every effect with everything else that sounds at that moment, in the range a phone can play.
+
+![Before: 6 effects nobody could hear. Now: every effect is measured, and a part with a lost one cannot be finished](img/heard_before-after.svg)
+
+`pov.py finish` refuses while an effect is never heard, unless you say why it may stay. It changes nothing in the sound, and it does not replace your ears. Guide: [references/sound.md](../references/sound.md).
+
 ## New in 1.7: nothing is forgotten
-We checked our own finished stories and found ten parts of this skill that none of them had used. Some were newer than the videos, some would have fitted and were forgotten. Now every story and every part starts with a review of all 53 parts:
-`pov.py review STORY`, then `pov.py review EP`. 19 are compulsory, 31 as soon as the story has the thing they are for, 3 work by themselves: **[the whole list](../references/parts.md)**.
+We checked our own finished stories and found ten parts of this skill that none of them had used. Some were newer than the videos, some would have fitted and were forgotten. Now every story and every part starts with a review of all parts (54 since 1.8):
+`pov.py review STORY`, then `pov.py review EP`. 19 are compulsory, 31 as soon as the story has the thing they are for, 4 work by themselves: **[the whole list](../references/parts.md)**.
 
 ![Before: 10 parts never used. Now: a review of every part before each video, and no render without it](img/parts_before-after.svg)
 

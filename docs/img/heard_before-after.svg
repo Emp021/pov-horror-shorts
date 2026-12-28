@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="960" height="330" rx="14" fill="#14161c"/>
+<text x="40" y="52" fill="#9aa3b2" font-size="20">Before: 15 of our own finished parts, checked</text>
+<text x="40" y="124" fill="#ff8a7a" font-size="56" font-weight="700">6</text><text x="90" y="110" fill="#e8ebf1" font-size="20">effects that nobody could hear,</text><text x="90" y="136" fill="#e8ebf1" font-size="20">in six different parts</text>
+<g font-size="18" fill="#c5ccd8">
+<text x="40" y="196">Only speech was measured for every line.</text>
+<text x="40" y="224">Effects only where somebody had asked for it.</text>
+</g>
+<line x1="480" y1="36" x2="480" y2="262" stroke="#343a47" stroke-width="2"/>
+<text x="520" y="52" fill="#9aa3b2" font-size="20">Now: every effect, in every mix</text>
+<g font-size="18" fill="#e8ebf1">
+<rect x="520" y="76" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="102">Never heard: the part cannot be finished</text>
+<rect x="520" y="126" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="152">Lost at one moment: named, with the second</text>
+<rect x="520" y="176" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="202">On purpose: say why, and it goes on</text>
+</g>
+<text x="40" y="300" fill="#9aa3b2" font-size="16">267 effects, measured 28 December 2026 against everything else that sounds, in the range a phone can play.</text>
+</svg>

@@ -70,6 +70,8 @@ def space3d(Base):
         def _heads(self, t): i = np.clip(t * self.hfps, 0, len(self.head) - 1.001); j = i.astype(int); return self.head[j] + (self.head[j + 1] - self.head[j]) * (i - j)[:, None]
         def put(self, bus, x, at, level, pan=0.0, speech=False):
             if self._place is None: return super().put(bus, x, at, level, pan, speech)
+            with self.noted(x, at, bus, speech): self._put(bus, np.asarray(x), at, level, speech)
+        def _put(self, bus, x, at, level, speech):
             ref = np.sqrt(np.mean(x[np.abs(x) > 0.05 * np.abs(x).max()] ** 2)) if speech else np.abs(x).max(); x = x * db(level) / max(1e-9, ref); at = max(0.0, at)
             p, mine = self._place; K = len(x) // HOP + 2; t = at + np.arange(K) * HOP / SR; P = np.array([p(q) for q in t], float) if callable(p) else np.broadcast_to(np.asarray(p, float), (K, 3)); H = self._heads(t)
             direct = P if mine else rotate(P - H[:, :3], H[:, 3], H[:, 4]); y = render(x, direct); self._add(bus, y, at)
@@ -79,5 +81,4 @@ def space3d(Base):
                 for s in (0, 1):
                     M = W.copy(); M[:, ax] = 2 * self.box[2 * ax + s] - M[:, ax]; r = rotate(M - H[:, :3], H[:, 3], H[:, 4]); d = float(np.sqrt((r ** 2).sum(1)).mean()); self._add(bus, render(dull, r) * self.wall[0] * min(1.0, d0 / d), at + max(0.0, d - d0) / C)
         def _unrotate(self, P, H): cy, sy, cp, sp = np.cos(H[:, 3]), np.sin(H[:, 3]), np.cos(H[:, 4]), np.sin(H[:, 4]); u = cp * P[:, 1] - sp * P[:, 2]; b = sp * P[:, 1] + cp * P[:, 2]; return np.stack([cy * P[:, 0] - sy * b, u, sy * P[:, 0] + cy * b], 1)
-        def _add(self, bus, y, at): i = int(at * SR); n = min(len(y), self.N - i); self.bus[bus][i:i + n] += y[:n]
     Space.__name__ = Base.__name__ + "3D"; return Space

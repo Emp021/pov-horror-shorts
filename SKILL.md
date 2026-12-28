@@ -30,7 +30,7 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
    `src/sets/apartment`, `src/library/stage.tsx` (rooms, scares) and `src/pov/objects.ts` (things a hand can hold). A speaking face lives: `python plan/lips.py EP`: [references/first-person.md](references/first-person.md), [references/look.md](references/look.md).
 4. **Look**: `pov.py stills` at every story beat; open the sheet AND the single pictures at full size; the same with `--wide`. GATE: show the sheet.
 5. **`pov.py check EP` must say ALL PASSED.** With `--wide` too. Then `pov.py motion EP` and look at every sheet: stills hide popping props and dead stretches. The list "flicker and floating things" never fails the check: look at every line of it.
-6. **Sound**, in 3D for headphones (`plan/space.py`): `sounds.json`, `mix.py`, `pov.py mix EP`: every word understood, no LOW line, nothing at 15+ dB.
+6. **Sound**, in 3D for headphones (`plan/space.py`): `sounds.json`, `mix.py`, `pov.py mix EP`: every word understood, no LOW line, nothing at 15+ dB, no effect "never heard".
 7. **Render**: `pov.py render EP`, `pov.py finish EP`; look at the sheet and at every flagged frame; `python plan/tension.py EP` for a hint where it drags; `pov.py patch` for small fixes:
    [references/production.md](references/production.md). GATE: the user watches it with sound.
 8. **The 16:9 film**, from the same staging: `render EP --wide` for each part, then `pov.py film STORY EP1 EP2 ...` (no black between the parts, sound running on, movie captions with the speaker's name). Vertical only? `pov.py join`. Publish the film too:

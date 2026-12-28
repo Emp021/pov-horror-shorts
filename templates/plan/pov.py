@@ -11,7 +11,7 @@
   python plan/pov.py preview EP [--scale .35]           a small moving version, no blur
   python plan/pov.py motion  EP [--every 6]             every 6th frame, small, as sheets: the quick look at the movement
   python plan/pov.py listen  EP                         where every sound starts, how loud, the voices' pitch
-  python plan/pov.py mix     EP [--no-words]            src/episodes/EP/mix.py -> audio/EP/mix.wav + "is every word understood?"
+  python plan/pov.py mix     EP [--no-words]            src/episodes/EP/mix.py -> audio/EP/mix.wav + "is every word understood?" + "is every effect heard?" (plan/heard.py)
   python plan/pov.py render  EP [--gentle] [--old]      the final picture with motion blur, in pieces that resume -> out/EP/silent.mp4 (--old = the slow way, by screenshots)
   python plan/pov.py patch   EP 44-99 488-500           re-render only these output frames and splice them in
   python plan/pov.py finish  EP                         picture + sound -> out/EP/EP.mp4, then loudness, flicker, pacing, a sheet
@@ -26,7 +26,7 @@
 EP = the folder name in src/episodes. Only one render runs on the GPU at a time (plan/gpu_lock.py)."""
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import parts, povcfg
+import heard, parts, povcfg
 ROOT = povcfg.ROOT; os.chdir(ROOT); ENV = povcfg.env(); PY = povcfg.load()["python"]; WIN = os.name == "nt"
 NPX = shutil.which("npx.cmd" if WIN else "npx") or "npx"; NODE = shutil.which("node") or "node"
 LOCK = [PY, "plan/gpu_lock.py", "--poll", "0.3"]; ENTRY = "src/index.tsx"; BUNDLE = "out/bundle"
@@ -50,7 +50,7 @@ def D_(ep): d = f"out/{ep}/wide" if WIDE else f"out/{ep}"; os.makedirs(d, exist_
 def source_hash():
     h = hashlib.sha1()
     for f in sorted(glob.glob("src/**/*", recursive=True) + glob.glob("public/**/*", recursive=True)):
-        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json", "parts.json"): continue  # sound and notes: no new picture
+        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json", "parts.json", "heard.json"): continue  # sound and notes: no new picture
         if os.path.isfile(f): h.update(f.encode()); h.update(open(f, "rb").read())
     return h.hexdigest()[:16]
 def bundle():
@@ -195,6 +195,9 @@ def loudness(f):
 def c_finish(a):
     comp(a.ep); D = D_(a.ep); o, w = f"{D}/{a.ep}.mp4", f"audio/{a.ep}/{'mix_film' if WIDE else 'mix'}.wav"; lim = 0.84
     if not os.path.isfile(w): sys.exit(f"no {w}: run mix first")
+    lost = heard.bad(a.ep)
+    if lost is None and not os.path.isfile(o): sys.exit(f"{a.ep}: the effects were never checked: python plan/pov.py mix {a.ep}")   # parts finished before the check existed are left alone
+    if lost: sys.exit(f"{a.ep}: NOT finished, never heard: {', '.join(lost)}. Repair mix.py, or: python plan/heard.py {a.ep} ok \"name\" \"why\"")
     while True:  # AAC can push a peak over what the WAV had: measure the finished file, not the mix
         must(["ffmpeg", "-v", "error", "-y", "-i", f"{D}/silent.mp4", "-i", w, "-af", f"alimiter=limit={lim}:attack=2:release=60:level=0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", o])
         i, pk = loudness(o)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+Every effect is checked: can it be heard? Measured on 15 finished parts with 267 effects: 6 could not be heard in any of their places. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-18-every-effect-is-heard).
+- **`plan/heard.py`**, runs by itself in `pov.py mix`: every `x.put(...)` that is not speech against everything else at that moment, from 250 Hz up (what a phone plays), named by its recording. Until now only speech was measured by itself, and effects only at the moments named in `watch`.
+- **`pov.py finish` refuses** while an effect is never heard. Left on purpose: `python plan/heard.py EP ok "name" "why"`. Lost at single moments = a hint with the second.
+- The mix itself is unchanged: two parts mixed with the old and the new code are the same file, byte for byte.
+- Known limits: music and speech are not in this list; it cannot tell whether a sound is the right one. Tested on finished parts and planted mistakes; no new part has been published with it yet.
+- **Updating a project:** copy `heard.py`, `povmix.py`, `space.py`, `pov.py` and `parts.json` from `templates/plan/`. Parts that are finished are left alone; one in progress needs `pov.py mix EP` once more.
+
 ## 1.7.0
 Every part of the skill is looked at for every story and every part. A check of three finished stories showed ten parts that none of them had used. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-17-nothing-is-forgotten).
 - **The parts review** (`plan/parts.py`, `pov.py review STORY` and `review EP`): all 53 parts in `plan/parts.json`, as a page: `references/parts.md`. ALWAYS = compulsory, WHEN = compulsory as soon as it is true for the story, built in = works by itself.

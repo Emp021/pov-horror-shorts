@@ -9,14 +9,18 @@ Buses: me (my breath, heart, clothes: dry, close) | you (my own voice) | room (w
        out (behind a door or a wall, in the corridor's echo) | monster (close, distorted) | score (tension, hits)
 Levels are dB of the sound's own peak (or RMS for speech). Times are seconds in the episode."""
 import hashlib, json, os, re, subprocess, sys
+from contextlib import contextmanager
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import povcfg
+import heard, povcfg
 SR = 48000; ENV = povcfg.env()
 SPACES = {"room": (0.35, 0.06, 0.004, 0.22), "out": (1.1, 0.12, 0.012, 0.34), "voice": (0.9, 0.08, 0.01, 0.2), "monster": (0.7, 0.1, 0.006, 0.14), "you": (0.3, 0.07, 0.003, 0.08), "score": (1.4, 0.05, 0.01, 0.12)}
 SPEECH = ("out", "voice", "monster", "you")
 db = lambda d: 10 ** (d / 20)
 
+class Named(np.ndarray):
+    """samples that remember which recording they are, through fades, filters and cuts (for plan/heard.py)"""
+    def __array_finalize__(self, a): self.name = getattr(a, "name", None)
 def load(f, start=0.0, dur=None, af=None):
     """a piece of a sound file as mono samples; af = an ffmpeg filter chain"""
     # decoded pieces are kept in out/sndcache (name = the file, its date and size, and every setting), so a second mix takes seconds
@@ -58,21 +62,34 @@ class Mix:
     def __init__(self, ep, film=False):
         self.ep, self.dir, self.lib, self.film = ep, f"audio/{ep}", f"audio/{library(ep)}", film; e = json.load(open(f"{self.dir}/events.json", encoding="utf8"))
         self.T, self.VOICE, self.steps, self.heavy = e["T"], e["VOICE"], e["steps"], e.get("heavy", []); self.N = int((self.T["end"] + 0.5) * SR)
-        self.bus = {k: np.zeros((self.N, 2)) for k in ("me", "room", "out", "score", "voice", "monster", "you", "music")}; self.duck = np.ones(self.N); self.quiet = []
+        self.bus = {k: np.zeros((self.N, 2)) for k in ("me", "room", "out", "score", "voice", "monster", "you", "music")}; self.duck = np.ones(self.N); self.quiet = []; self.placed = []; self._note = None
     def _file(self, kind, name):
         for lib in (self.lib, *(f"audio/{d}" for d in sorted(os.listdir("audio")) if os.path.isdir(f"audio/{d}/{kind}") and f"audio/{d}" != self.lib)):   # its own story first, then every other one: a sound made once can be used everywhere
             for x in (".wav", ".mp3", ".flac", ".ogg"):
                 if os.path.isfile(f"{lib}/{kind}/{name}{x}"): return f"{lib}/{kind}/{name}{x}"
         sys.exit(f"missing sound: {self.lib}/{kind}/{name}.mp3  (what it should be: src/episodes/{self.ep}/sounds.json)")
-    def sfx(self, name, start=0.0, dur=None, af=None): return load(self._file("sfx", name), start, dur, af)
+    def sfx(self, name, start=0.0, dur=None, af=None): x = load(self._file("sfx", name), start, dur, af).view(Named); x.name = name; return x
     def take(self, v, af=None):
         """a voice line's own piece of its take"""
         a, b = v["src"]; return load(self._file("voice", v["take"]), a, b - a, af)
     def put(self, bus, x, at, level, pan=0.0, speech=False):
         """level: dB of the peak, or of the speech's RMS with speech=True. pan -1 left .. 1 right"""
-        ref = np.sqrt(np.mean(x[np.abs(x) > 0.05 * np.abs(x).max()] ** 2)) if speech else np.abs(x).max()
-        x = x * db(level) / max(1e-9, ref); i = int(at * SR); n = min(len(x), self.N - i); th = (pan + 1) * np.pi / 4
-        self.bus[bus][i:i + n, 0] += x[:n] * np.cos(th) * 1.414; self.bus[bus][i:i + n, 1] += x[:n] * np.sin(th) * 1.414
+        with self.noted(x, at, bus, speech):
+            x = np.asarray(x); ref = np.sqrt(np.mean(x[np.abs(x) > 0.05 * np.abs(x).max()] ** 2)) if speech else np.abs(x).max(); th = (pan + 1) * np.pi / 4
+            self._add(bus, (x * db(level) / max(1e-9, ref))[:, None] * np.array([np.cos(th), np.sin(th)]) * 1.414, at)
+    def _add(self, bus, y, at):
+        """lays a stereo piece on a bus, and keeps it for the check whether it is heard"""
+        i = int(at * SR); n = min(len(y), self.N - i); self.bus[bus][i:i + n] += y[:n]
+        if self._note is not None: self._note.append((i, y[:max(0, n)].astype(np.float32)))
+    @contextmanager
+    def noted(self, x, at, bus, speech):
+        if speech or self._note is not None: yield; return
+        self._note = []; yield
+        P, self._note = [p for p in self._note if len(p[1])], None; a = min((i for i, _ in P), default=0); y = np.zeros((max((i + len(q) for i, q in P), default=a) - a, 2), np.float32)
+        for i, q in P: y[i - a:i - a + len(q)] += q
+        f = sys._getframe(2)
+        while f and os.path.basename(f.f_code.co_filename) != "mix.py": f = f.f_back
+        self.placed.append((getattr(x, "name", None) or f"mix.py line {f.f_lineno if f else '?'}", at, bus, a, y))
     # ---- voices
     def mine(self, v, level=-18.5):
         """the viewer's own voice: close, warm, inside the head"""
@@ -99,7 +116,12 @@ class Mix:
         T = self.T; rng = np.random.default_rng(5); w = {k: _verb(self.bus[k], _ir(rng, *SPACES[k][:3]), SPACES[k][3]) for k in ("room", "out", "voice", "monster", "you", "score")}; w["me"] = self.bus["me"]
         k = int(0.12 * SR); d = _smooth(self.duck, k)[:, None]
         him = w["out"] + w["voice"] + w["monster"] + w["you"]; slow = _smooth(_smooth(self.duck ** 0.8, int(0.25 * SR)), int(0.25 * SR))[:, None]; rest = (w["me"] + w["room"] + w["score"]) * d + self.bus["music"] * slow; mix = him + rest; tt = np.arange(self.N) / SR
-        for a, b in self.quiet: mix = mix * np.interp(tt, [0, a, a + 0.07, b - 0.004, b, tt[-1]], [1, 1, 0.05, 0.05, 1, 1])[:, None]
+        still = np.ones(self.N)
+        for a, b in self.quiet: still *= np.interp(tt, [0, a, a + 0.07, b - 0.004, b, tt[-1]], [1, 1, 0.05, 0.05, 1, 1])
+        mix = mix * still[:, None]
+        try: found = heard.check(self.placed, mix[: int(T["end"] * SR)], lambda i, n, bus: (still[i:i + n] * (d[i:i + n, 0] if bus in ("me", "room", "score") else 1))[:, None])
+        except Exception as e: found = None; print(f"the check of the effects FAILED: {type(e).__name__}: {e}")   # never lose a mix over its check
+        self.placed = []
         mix = mix[: int(T["end"] * SR)]; n = int(0.12 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]
         print("speech over everything else (wanted: 6 dB or more):")
         for v in self.VOICE:
@@ -112,6 +134,7 @@ class Mix:
         talk = [v for v in self.VOICE if v.get("text")]
         if watch and talk:
             ref = np.median([pk(v["at"], v["at"] + v["src"][1] - v["src"][0]) for v in talk]); print("on a phone (above 250 Hz), dB under the speech (about 0-10 = heard, 15+ = lost, except a wanted silence):"); print("  " + "  ".join(f"{k} {ref - pk(a, b):.0f}" for k, (a, b) in watch.items()))
+        if found and self.dir == f"audio/{self.ep}": heard.save(self.ep, self.film, found)
         print("wrote", out)
 
 def describe(files):
