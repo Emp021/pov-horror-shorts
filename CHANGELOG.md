@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+Uploading through YouTube Studio without waiting between steps. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md).
+- **`plan/studio_upload.py`** checks files, texts and dates and hands the videos to Studio on your own computer: all parts, the whole Short and the film from one list (`story/uploads.json`). It stops on a missing file, a past date, two videos at one time and a video that is already in `story/published.json`.
+- **`plan/studio_upload.js`** fills in the form in one tab, goes on as soon as Studio is ready, and reads every field back. It does not press Schedule when something differs.
+- Guide: `references/upload.md`. New optional settings in `pov.config.json`: `channel_id`, `publish_time`, `upload_language`, `upload_category`, `upload_ai`. The "AI use" question stays blank unless you have answered it.
+- Known limits: Studio in English (US) only; needs an agent that can run JavaScript in your browser. It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule.
+
 ## 1.5.0
 Ten steps in one: what three finished stories and their first viewers taught. Pictures: [docs/WHATS-NEW.md](docs/WHATS-NEW.md).
 - **3D sound for headphones** (`plan/space.py`): a sound gets a place in the room and stays there when the head turns. The example is mixed this way. **`pov.py deliver`** lays a small "Use headphones" line over the opening.

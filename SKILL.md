@@ -31,6 +31,7 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
    [references/production.md](references/production.md). The same day the whole story also goes out as ONE vertical Short: `python plan/full_short.py`.
 9. **The thumbnail**: `python plan/thumbs.py A B`, then `--final`. For the film it decides the click: give it as much care as a scene. `python plan/cover.py` turns it into the tall cover.
 10. **`pov.py deliver IN OUT`, once, the last step for EVERY file before an upload**: the headphone notice, and dark scenes that survive YouTube. Look at the first 4 s: the notice lies on nothing.
+11. **The upload, only when the user orders it**: `plan/studio_upload.py` + `.js` fill in YouTube Studio in one go, for one video or all parts, and read it back: [references/upload.md](references/upload.md).
 
 ## Rules (each one was a rejected render)
 | Rule | Why, and how |

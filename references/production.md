@@ -83,6 +83,7 @@ Two versions of one film: `python plan/sheet.py same NEW.mp4 OLD.mp4 out.jpg` li
 - Keep the brand's own files (the character's face, the logo, the names) in your project, not in a shared copy of this skill.
 
 ## On the channel
+- **Uploading all parts at once:** [upload.md](upload.md). Keep the texts in `story/uploads.json` (key, `video`, `cover`, `title`, `text`, `tags`, `day`), with the DELIVERED files, never `out/EP/EP.mp4`.
 - **Title and thumbnail are one hook.** The title carries the thumbnail's warning or question ("DON'T OPEN IT." + "If he knocks at 11:42 PM, don't open the door"). A title that only names the story was turned down.
 - **Order that works:** part 1 now, one part a day at the same hour, the film the day after the last part. Give dates in the descriptions, never "tomorrow".
 - **Look at the upload defaults first.** An older channel adds its old tags and category to every new video.

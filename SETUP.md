@@ -51,7 +51,11 @@ python plan/pov.py deliver out/maintenance/maintenance.mp4 out/maintenance/maint
 ```
 `lips.py` measures the mouth from YOUR voice files.
 
-## 5. When it does not work
+## 5. Uploading (optional)
+With an agent that can run JavaScript in your browser (Claude in Chrome), `plan/studio_upload.py` fills in YouTube Studio for you. Put `"channel_id": "UC..."` and
+`"publish_time": "17:00 +00:00"` (your usual hour and the zone of your computer) into `pov.config.json` and follow [references/upload.md](references/upload.md).
+
+## 6. When it does not work
 | Problem | Fix |
 |---|---|
 | a render stops or hangs | run it again: finished chunks are kept, a hung one is stopped and tried again |

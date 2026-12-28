@@ -1,4 +1,4 @@
-# What is new in 1.5.0
+# What is new in 1.6.0 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -13,6 +13,13 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 | The whole story | a 16:9 film | [the film and one vertical Short](#the-whole-story-as-one-short) |
 | Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
 | Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
+
+## New in 1.6.0: uploading without the waiting
+All parts of a story go into one Studio tab; title, description, cover, tags, date and hour are filled in and read back.
+
+![Before: 215 browser actions for five Shorts. Now: one hand-over](img/upload_before-after.svg)
+
+It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule. Guide: [references/upload.md](../references/upload.md).
 
 ## 3D sound for headphones
 A sound gets a place and stays there when you turn your head. He can walk round behind you while you read a message.
