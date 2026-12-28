@@ -4,6 +4,7 @@
   python plan/pov.py setup                              write pov.config.json and check the tools
   python plan/pov.py list                               the episodes in src/episodes
   python plan/pov.py new     EP [--like maintenance]    a new episode from an existing one, named and registered
+  python plan/pov.py review  EP | STORY                 EVERY part the skill has, one line each: decide on each before anything is built (plan/parts.py); stills, check, render and film refuse without it
   python plan/pov.py kit                                a picture of every hand grip and the face -> out/kit/sheet.png
   python plan/pov.py stills  EP 1.0 2.5 8 [--scale .4]  pictures at these seconds -> out/EP/stills/sheet.png
   python plan/pov.py check   EP                         types, grips, the viewer's hands, the scene's collisions: all must pass
@@ -25,7 +26,7 @@
 EP = the folder name in src/episodes. Only one render runs on the GPU at a time (plan/gpu_lock.py)."""
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import povcfg
+import parts, povcfg
 ROOT = povcfg.ROOT; os.chdir(ROOT); ENV = povcfg.env(); PY = povcfg.load()["python"]; WIN = os.name == "nt"
 NPX = shutil.which("npx.cmd" if WIN else "npx") or "npx"; NODE = shutil.which("node") or "node"
 LOCK = [PY, "plan/gpu_lock.py", "--poll", "0.3"]; ENTRY = "src/index.tsx"; BUNDLE = "out/bundle"
@@ -49,7 +50,7 @@ def D_(ep): d = f"out/{ep}/wide" if WIDE else f"out/{ep}"; os.makedirs(d, exist_
 def source_hash():
     h = hashlib.sha1()
     for f in sorted(glob.glob("src/**/*", recursive=True) + glob.glob("public/**/*", recursive=True)):
-        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json"): continue  # sound and notes: no new picture
+        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json", "parts.json"): continue  # sound and notes: no new picture
         if os.path.isfile(f): h.update(f.encode()); h.update(open(f, "rb").read())
     return h.hexdigest()[:16]
 def bundle():
@@ -91,7 +92,7 @@ def c_new(a):
     if os.path.exists(dst): sys.exit(f"{dst} is already there")
     cid = comp(old); new = "".join(w.capitalize() for w in ep.split("-")); up = lambda n: n.upper().replace("-", "_"); index = "src/episodes/index.ts"; s = open(index, encoding="utf8").read()
     if not re.search(r"\[[^\]]*\];", s): sys.exit(f"{index} has no list to add to")
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "parts.json"))
     for f, pairs in {"Episode.tsx": [(f'id: "{cid}"', f'id: "{new}"'), (f"export const {up(old)}:", f"export const {up(ep)}:")], "mix.py": [(f'("{old}"', f'("{ep}"')]}.items():
         t = open(f"{dst}/{f}", encoding="utf8").read()
         for x, y in pairs:
@@ -100,10 +101,11 @@ def c_new(a):
         open(f"{dst}/{f}", "w", encoding="utf8", newline="\n").write(t)
     s = re.sub(r"(\[[^\]]*)\];", lambda m: m[1] + f", {up(ep)}];", s, count=1) if not re.search(r"= \[\s*\];", s) else s.replace("[];", f"[{up(ep)}];")
     k = s.rindex("import "); e = s.index("\n", k) + 1; open(index, "w", encoding="utf8", newline="\n").write(s[:e] + f'import {{ {up(ep)} }} from "./{ep}/Episode";\n' + s[e:])
-    print(f"{dst} is ready (composition {new}). Its sounds go to audio/{ep}/; copy the ones you reuse from audio/{old}/")
+    print(f"{dst} is ready (composition {new}). Its sounds go to audio/{ep}/; copy the ones you reuse from audio/{old}/\nnext, before you build: python plan/pov.py review {ep}")
 def c_kit(a): shoot([{"id": f"s_{i}", "comp": "KitSheet", "frame": i} for i in range(7)], "out/kit", a.scale, 7)
+def c_review(a): parts.review(a.ep)
 def c_stills(a):
-    c = cid(a.ep); shoot([{"id": f"s_{float(s):06.2f}", "comp": c, "frame": round(float(s) * 30)} for s in a.seconds], D_(a.ep) + "/stills", a.scale, a.cols or (4 if WIDE else 6))
+    c = cid(a.ep); parts.gate(a.ep, "plan"); shoot([{"id": f"s_{float(s):06.2f}", "comp": c, "frame": round(float(s) * 30)} for s in a.seconds], D_(a.ep) + "/stills", a.scale, a.cols or (4 if WIDE else 6))
 def c_check(a):
     c = cid(a.ep); os.makedirs("out", exist_ok=True); jobs = {"types": [NPX, "tsc", "--noEmit", "--incremental", "--tsBuildInfoFile", "out/.tsinfo"], "grips": [NODE, "plan/hands_test.mjs"], "the viewer's hands": [NODE, "plan/hands_check.mjs", a.ep, *(["wide"] if WIDE else [])]}
     run_ = {k: subprocess.Popen(v, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8", errors="replace") for k, v in jobs.items()}; bad = []
@@ -117,6 +119,10 @@ def c_check(a):
         if r.returncode: bad.append("the scene")
         print(f"== flicker and floating things (look at each; a thing that is meant goes into {allow} with a kind and a why)")
         r = run([*LOCK, "--", NODE, "plan/touch_check.mjs", "--serve", BUNDLE, "--comp", c, "--every", 15, "--json", D_(a.ep) + "/touch.json", *(["--allow", allow] if os.path.isfile(allow) else [])], quiet=True); print(noise(r.stdout)[-1800:])
+    json.dump({"passed": not bad, "bad": bad, "when": time.strftime("%Y-%m-%d %H:%M")}, open(D_(a.ep) + "/check.json", "w"))
+    if parts.need(a.ep):
+        left = [x for x in parts.check(a.ep, "render") if not re.match(r"(check|motion-sheets) ", x)]; print("== the parts review: " + ("ok" if not left else f"FAILED (python plan/pov.py review {a.ep})\n  " + "\n  ".join(left)))
+        if left: bad.append("the parts review")
     print("ALL PASSED" if not bad else "NOT READY TO RENDER: " + ", ".join(bad)); sys.exit(1 if bad else 0)
 def c_preview(a):
     c = cid(a.ep); bundle(); o = D_(a.ep) + "/preview.mp4"
@@ -163,7 +169,7 @@ def part(c, out, s, e, gentle, crf=14, minutes=8):
         print(f"  failed (try {n + 1})")
     sys.exit(f"giving up on {out}")
 def c_render(a):
-    c = cid(a.ep); O = D_(a.ep); tag = bundle()
+    c = cid(a.ep); parts.gate(a.ep, "render"); O = D_(a.ep); tag = bundle()
     if not a.old: plan_of(a.ep, c, a.gentle); fast(c, f"{O}/blur.json", f"{O}/silent.mp4", f"{O}/fast_{tag}", a.gentle); print(f"{O}/silent.mp4  (next: python plan/pov.py finish {a.ep})"); return
     d = f"{O}/chunks_{tag}"; os.makedirs(d, exist_ok=True); p = plan_of(a.ep, c, measure=False); total = sum(p); names = []
     for s in range(0, total, a.chunk):
@@ -205,15 +211,23 @@ def c_join(a):
         if not os.path.isfile(f): sys.exit(f"missing {f}: finish that part first")
     n = len(fs); must(["ffmpeg", "-v", "error", "-y", *sum((["-i", f] for f in fs), []), "-filter_complex", "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", *TAGS, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", f"out/{a.name}.mp4"]); print(f"out/{a.name}.mp4", loudness(f"out/{a.name}.mp4"))
 
-def c_film(a): must([PY, "plan/film.py", a.name, *a.eps])
-def c_deliver(a): must([PY, "plan/deliver.py", a.src, a.out, *(["--flat"] if a.flat else []), "--y", a.y])
-def c_opening(a): sys.exit(run([PY, "plan/opening.py", *a.eps]).returncode)
+def c_film(a):
+    parts.gate(a.name, "render"); must([PY, "plan/film.py", a.name, *a.eps])
+def c_deliver(a):
+    m = re.search(r"(?:^|[/\\])out[/\\]([\w-]+)[/\\]", a.src)
+    if m and os.path.isdir(f"src/episodes/{m[1]}"): parts.gate(m[1], "done")
+    must([PY, "plan/deliver.py", a.src, a.out, *(["--flat"] if a.flat else []), "--y", a.y])
+def c_opening(a):
+    os.makedirs("out", exist_ok=True); r = run([PY, "plan/opening.py", *a.eps, "--json", "out/opening.json"]).returncode
+    for ep, row in zip(a.eps, json.load(open("out/opening.json")) if os.path.isfile("out/opening.json") else []):
+        if os.path.isdir(f"src/episodes/{ep}"): json.dump({"ok": not row["bad"], "why": row["bad"]}, open(f"out/{ep}/opening.json", "w"))
+    sys.exit(r)
 def c_hook(a): must([PY, "plan/hook.py", *a.eps, *(["--quick"] if a.quick else [])])
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"): print(__doc__); sys.exit(0)
     P = argparse.ArgumentParser(add_help=False); S = P.add_subparsers(dest="cmd", required=True)
-    for n in "setup list new kit stills check preview listen mix render patch finish join film motion opening hook deliver".split():
+    for n in "setup list new review kit stills check preview listen mix render patch finish join film motion opening hook deliver".split():
         q = S.add_parser(n)
         if n in ("motion", "stills", "check", "preview", "render", "patch", "finish"): q.add_argument("--wide", action="store_true")
         if n in ("join", "film"): q.add_argument("name"); q.add_argument("eps", nargs="+")

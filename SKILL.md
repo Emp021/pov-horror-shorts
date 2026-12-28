@@ -12,6 +12,11 @@ three.js) and generated sound; `templates/` is a complete project with one finis
 **The one principle: the viewer IS the character.** Every decision follows from it. What they hold must be held, what they touch
 must sound close, what they fear must come at the lens, and they must speak.
 
+## Every story and every part starts with the parts review (compulsory)
+Go through EVERY part of this skill before you build: `python plan/pov.py review STORY`, then `review EP` for each part (the list: [references/parts.md](references/parts.md)). ALWAYS = in every video. WHEN = used as soon as the story
+has that thing; if not, write down why. Only the user can leave a compulsory part out. `stills`, `check`, `render`, `film` and `deliver` refuse until every line is decided and the chosen parts are found in the scenes.
+Answers, one a line: `python plan/parts.py set EP -` with `use ID "12.4 s: where"` or `no ID "why"`. A new part of the skill gets a line in `plan/parts.json`.
+
 ## Start
 New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new_project.py <folder>`, then in it
 `npm install` and `python plan/pov.py setup`. See the finished scene first: `python plan/pov.py stills maintenance 1.8 3.5 8.6 11.8 13 20.35`.
@@ -19,6 +24,7 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
 ## Order of work (stop for the user's OK at each GATE, unless told to work alone)
 1. **Story** for ALL parts, before any scene, each part's **first line** before the rest, with the `hook-writer` skill (POV horror format) if it is installed: [references/story.md](references/story.md).
    With it: what is NEW (monster, places) and what comes from the library, the **share moment** of every part (`python plan/share.py STORY`), three openings side by side (`python plan/openings.py EP`), and whether the last choice gets two real endings. GATE: the user approves the script.
+   Then **the parts review** (above): it decides what the story and each part are built with.
 2. **Voices**: one take per character and mood; read the word onsets; write `timing.ts`: [references/sound.md](references/sound.md).
 3. **Scene**: `pov.py new EP` copies the example under a new name; change `rig.ts` (head, hands), `Episode.tsx` (what is seen), reuse
    `src/sets/apartment`, `src/library/stage.tsx` (rooms, scares) and `src/pov/objects.ts` (things a hand can hold). A speaking face lives: `python plan/lips.py EP`: [references/first-person.md](references/first-person.md), [references/look.md](references/look.md).
@@ -79,5 +85,5 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
 | an animation looks silly in the middle (a squat, a wave) | hide it behind the phone, or cover it with the light's flicker |
 
 ## Files
-`templates/plan/pov.py` (every step; run it without arguments for the list) · `templates/src/pov/` the first-person kit · `src/sets/` reusable places ·
+`templates/plan/pov.py` (every step; run it without arguments for the list) · `plan/parts.json` every part of the skill · `templates/src/pov/` the first-person kit · `src/sets/` reusable places ·
 `src/episodes/` one folder per part · `src/library/` rooms, scares, the page to browse (`python plan/library.py --stills`) · `src/cast/` the characters · `thumbs/` the film's thumbnail · `src/engine/` characters, props, materials, light: [references/engine.md](references/engine.md).

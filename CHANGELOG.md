@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0
+Every part of the skill is looked at for every story and every part. A check of three finished stories showed ten parts that none of them had used. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-17-nothing-is-forgotten).
+- **The parts review** (`plan/parts.py`, `pov.py review STORY` and `review EP`): all 53 parts in `plan/parts.json`, as a page: `references/parts.md`. ALWAYS = compulsory, WHEN = compulsory as soon as it is true for the story, built in = works by itself.
+- **Locks:** `stills` refuses while a line is undecided; `check`, `render`, `film` and `deliver` refuse while a chosen part is not found in the scenes. Only the user can leave a compulsory part out (`parts.py waive`).
+- **`render` now needs a passed `check`** that is newer than the scenes. Before, the guide only asked for it.
+- It asks again when a "no" does not fit the script or the scenes, when one reason was copied for many parts, and when the skill has got a new part since. `parts.py report` shows what nobody has used yet; `parts.py audit` fails when a file of the starter belongs to no part.
+- **`src/engine/core/glb.tsx`:** finished models (.glb, for example from Sculta) in one line, named in the episode's `models`.
+- Known limits: the tool sees that a part is in the scene code, not whether it is used well. Look at the pictures.
+- **Updating a project:** copy `plan/parts.py`, `plan/parts.json`, `plan/pov.py`, `src/engine/core/glb.tsx` and `src/pov/episode.tsx`. Episodes and stories that were finished before need no review: `python plan/parts.py older EP EP2 STORY`.
+
 ## 1.6.1
 The upload helper works on the real YouTube Studio now. A first test there found two faults that the copy of Studio's form had hidden.
 - **Tags:** Studio turns the text into tags only when the field loses the focus; the helper now leaves the field before it checks them. In 1.6.0 it stopped here.

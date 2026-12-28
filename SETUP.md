@@ -51,11 +51,18 @@ python plan/pov.py deliver out/maintenance/maintenance.mp4 out/maintenance/maint
 ```
 `lips.py` measures the mouth from YOUR voice files.
 
-## 5. Uploading (optional)
+## 5. Modelled things: Sculta
+Needed as soon as a story shows a car, a machine or a mechanical thing (a lock, an old clock) close to the lens. A separate free 3D modeller (GPL-3.0-or-later, github.com/wrong-nebula/sculta), in a folder of its own; the finished `.glb` is all a render needs:
+```
+npm install --prefix ~/tools/sculta sculta-3d@0.4.7
+node ~/tools/sculta/node_modules/sculta-3d/bin/sculta.mjs eval --strict --scene --out lock.glb lock.sculta
+```
+
+## 6. Uploading (optional)
 With an agent that can run JavaScript in your browser (Claude in Chrome), `plan/studio_upload.py` fills in YouTube Studio for you. Put `"channel_id": "UC..."` and
 `"publish_time": "17:00 +00:00"` (your usual hour and the zone of your computer) into `pov.config.json` and follow [references/upload.md](references/upload.md).
 
-## 6. When it does not work
+## 7. When it does not work
 | Problem | Fix |
 |---|---|
 | a render stops or hangs | run it again: finished chunks are kept, a hung one is stopped and tried again |

@@ -9,6 +9,9 @@ Everything is code and generated sound: Remotion + three.js for the picture, an 
 
 [![The mouth follows the voice, the eyes follow you](docs/img/living-face.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/living-face_before-after.mp4)
 
+**New in 1.7: nothing is forgotten any more.** Before a story or a part is built, the agent goes through **[every part of this skill](references/parts.md)** and decides on each; the tools refuse to build and to render until that is done and the chosen
+parts are really found in the scenes. [Why](docs/WHATS-NEW.md#new-in-17-nothing-is-forgotten).
+
 **New in 1.6 (repaired in 1.6.1):** the agent fills in YouTube Studio in one go, for all parts of a story, and reads it back. Only when you order it. [How](references/upload.md).
 
 **New in 1.5.0:** 3D sound for headphones, faces that live, hands that find their own grip, half the render time, and more. **[See every change, before and after](docs/WHATS-NEW.md)**.
@@ -37,7 +40,7 @@ Everything is code and generated sound: Remotion + three.js for the picture, an 
 | | |
 |---|---|
 | `SKILL.md` | the order of work, the rules, what to do when something looks wrong |
-| `references/` | story, first person, look, sound, production, engine |
+| `references/` | [every part and when it is used](references/parts.md), story, first person, look, sound, production, engine |
 | `templates/` | a complete project: engine, first-person kit, an apartment, and the finished scene `maintenance` to copy from |
 | `scripts/new_project.py` | starts a project |
 | `docs/` | what is new, with pictures and clips |

@@ -1,0 +1,126 @@
+{
+ "parts": {
+  "three-openings": {
+   "do": "waived",
+   "text": "the starter's example, older than this step"
+  },
+  "works-alone": {
+   "do": "no",
+   "text": "it is part 1"
+  },
+  "choice": {
+   "do": "use",
+   "text": "17.1 s: Lock it, call 911 / Let him in"
+  },
+  "hands": {
+   "do": "use",
+   "text": "the lever at 2.85, the phone at 9.25"
+  },
+  "own-grip": {
+   "do": "no",
+   "text": "phone and lever have ready grips"
+  },
+  "obstacles": {
+   "do": "use",
+   "text": "rig.ts: phone and lever"
+  },
+  "phone": {
+   "do": "use",
+   "text": "9 to 12 s: the landlord's message"
+  },
+  "torch": {
+   "do": "no",
+   "text": "the hallway lamp is on"
+  },
+  "peephole": {
+   "do": "no",
+   "text": "he opens the door at once, no title"
+  },
+  "painted-face": {
+   "do": "use",
+   "text": "from the bend at 12.4 s"
+  },
+  "living-face": {
+   "do": "use",
+   "text": "from the bend on, he holds the lens"
+  },
+  "lips": {
+   "do": "use",
+   "text": "Who are you texting?"
+  },
+  "second-voice": {
+   "do": "use",
+   "text": "the same man, once he has bent down"
+  },
+  "body-lag": {
+   "do": "no",
+   "text": "his three slow poses are meant to look wrong: all of him bends as one piece",
+   "sure": true
+  },
+  "recorded-moves": {
+   "do": "no",
+   "text": "he only stands, bends and lunges"
+  },
+  "ordinary-people": {
+   "do": "no",
+   "text": "only he is seen, and he is not ordinary"
+  },
+  "scare-move": {
+   "do": "use",
+   "text": "the lunge at 20.1 s"
+  },
+  "keep-apart": {
+   "do": "no",
+   "text": "he never walks, he stands in the doorway"
+  },
+  "ready-rooms": {
+   "do": "use",
+   "text": "the hall, the front door, the corridor: this scene shows them"
+  },
+  "props": {
+   "do": "use",
+   "text": "the toolbox beside him and the hall's furniture"
+  },
+  "nature": {
+   "do": "no",
+   "text": "indoors, no window"
+  },
+  "water": {
+   "do": "no",
+   "text": "the leak is only told, the bathroom stays closed here",
+   "sure": true
+  },
+  "mist": {
+   "do": "no",
+   "text": "a dry hallway in an apartment house"
+  },
+  "modelled-machine": {
+   "do": "no",
+   "text": "the only machine is the door's lever, it has its own model"
+  },
+  "real-door": {
+   "do": "no",
+   "text": "the door is seen from inside the flat"
+  },
+  "stepped": {
+   "do": "no",
+   "text": "the tube only flickers softly, nothing counts or switches"
+  },
+  "behind-you": {
+   "do": "use",
+   "text": "his voice at the ear, my own steps below"
+  },
+  "sound-kit": {
+   "do": "use",
+   "text": "mix.py: steps, breath, heart, riser, bones, boom"
+  },
+  "music": {
+   "do": "no",
+   "text": "a drone and silence carry this one"
+  },
+  "story-review": {
+   "do": "waived",
+   "text": "the starter's example, a scene without a story"
+  }
+ }
+}

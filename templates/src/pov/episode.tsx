@@ -7,6 +7,7 @@ import { Vector3 } from "three";
 import { AbsoluteFill, Composition, useCurrentFrame } from "remotion";
 import { planBlur, planTotal, subAt } from "../engine/core/blurPlan";
 import { useFonts } from "../engine/core/frame";
+import { useModelsReady } from "../engine/core/glb";
 import type { MoodPreset } from "../engine/core/moods";
 import type { Cam } from "../engine/core/shadows";
 import { View } from "../engine/core/View";
@@ -47,13 +48,16 @@ export type Episode = {
   shotAt?: (t: number, wide?: boolean) => number;
   /** drawn over the picture, under the captions: a peephole's rim, a title */
   over?: React.FC<{ t: number; wide: boolean }>;
+  /** finished models in public/ that the World draws (engine/core/glb.tsx) */
+  models?: string[];
   /** also make the 16:9 version; seconds, if it is longer or shorter than the Short */
   film?: { end: number };
 };
 
+const NONE: string[] = [];
 export const Shot: React.FC<{ e: Episode; t: number; /** the caption clock: the output frame, so text stays sharp */ ct?: number; wide?: boolean; clean?: boolean }> = ({ e, t, ct = t, wide = false, clean = false }) => {
-  const ready = useFonts();
-  if (!ready) return null;
+  const fonts = useFonts(), models = useModelsReady(e.models ?? NONE);
+  if (!fonts || !models) return null;
   const cam = e.camAt(t, wide), f = e.focus(t, wide), c = e.choice, size = wide ? { width: 1920, height: 1080 } : {}, dark = e.dark?.(ct, wide) ?? 0;
   return (
     <AbsoluteFill style={{ backgroundColor: "#04040a" }}>

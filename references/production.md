@@ -3,7 +3,8 @@
 | Step | Command | Must be true |
 |---|---|---|
 | Beats | `pov.py stills EP 1.8 3.5 ...` | every story beat, plus the middle of every fast move |
-| Checks | `pov.py check EP` | ALL PASSED. Again after ANY change of timing or pose |
+| **Parts review** | `pov.py review STORY`, `review EP` | every line decided before the first scene ([parts.md](parts.md)); `check` finds the chosen parts in the scenes |
+| Checks | `pov.py check EP` | ALL PASSED. Again after ANY change of timing or pose; `render` refuses without it |
 | Motion | `pov.py motion EP` | nothing silly between the beats, no prop that pops, no dead stretch |
 | Sound | `pov.py mix EP` | no LOW, no LOST, nothing wanted at 15+ |
 | Final | `pov.py render EP` (`--gentle` keeps the PC usable) | about 0.4 s per exposure on an old GPU: half an hour for 75 s. `--old` = by screenshots, twice as long |

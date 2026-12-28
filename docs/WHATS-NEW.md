@@ -1,4 +1,4 @@
-# What is new in 1.6 and 1.5.0
+# What is new in 1.7, 1.6 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -13,6 +13,14 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 | The whole story | a 16:9 film | [the film and one vertical Short](#the-whole-story-as-one-short) |
 | Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
 | Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
+
+## New in 1.7: nothing is forgotten
+We checked our own finished stories and found ten parts of this skill that none of them had used. Some were newer than the videos, some would have fitted and were forgotten. Now every story and every part starts with a review of all 53 parts:
+`pov.py review STORY`, then `pov.py review EP`. 19 are compulsory, 31 as soon as the story has the thing they are for, 3 work by themselves: **[the whole list](../references/parts.md)**.
+
+![Before: 10 parts never used. Now: a review of every part before each video, and no render without it](img/parts_before-after.svg)
+
+`stills`, `check`, `render`, `film` and `deliver` refuse until every line is decided and the chosen parts are found in the scenes. Only you can leave a compulsory part out. New too: finished models (a lock, a car, an old clock) in one line, `src/engine/core/glb.tsx`.
 
 ## New in 1.6.0: uploading without the waiting
 All parts of a story go into one Studio tab; title, description, cover, tags, date and hour are filled in and read back.
