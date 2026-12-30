@@ -120,12 +120,13 @@ class Mix:
         for a, b in self.quiet: still *= np.interp(tt, [0, a, a + 0.07, b - 0.004, b, tt[-1]], [1, 1, 0.05, 0.05, 1, 1])
         mix = mix * still[:, None]
         try: found = heard.check(self.placed, mix[: int(T["end"] * SR)], lambda i, n, bus: (still[i:i + n] * (d[i:i + n, 0] if bus in ("me", "room", "score") else 1))[:, None])
-        except Exception as e: found = None; print(f"the check of the effects FAILED: {type(e).__name__}: {e}")   # never lose a mix over its check
+        except Exception as e: found = None; heard.forget(self.ep, self.film); print(f"the check of the effects FAILED: {type(e).__name__}: {e}")   # never lose a mix over its check
         self.placed = []
         mix = mix[: int(T["end"] * SR)]; n = int(0.12 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]
         print("speech over everything else (wanted: 6 dB or more):")
+        low = []
         for v in self.VOICE:
-            if v.get("text"): a, b = v["at"], v["at"] + v["src"][1] - v["src"][0]; lead = lead_of(him, rest, a, b); print(f"  {'LOW ' if lead < 6 else 'ok  '} {lead:5.1f} dB  {v['take']}: {v['text']}")
+            if v.get("text"): a, b = v["at"], v["at"] + v["src"][1] - v["src"][0]; lead = lead_of(him, rest, a, b); low += [[v["take"], v["text"], float(lead)]] if lead < 6 else []; print(f"  {'LOW ' if lead < 6 else 'ok  '} {lead:5.1f} dB  {v['take']}: {v['text']}")
         pre, out = f"{self.dir}/pre{self.film:d}.wav", f"{self.dir}/mix{'_film' if self.film else ''}.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", pre], input=mix.tobytes(), check=True, env=ENV)
         m = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", pre, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, env=ENV).stderr; I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", m)[-1])
@@ -134,6 +135,7 @@ class Mix:
         talk = [v for v in self.VOICE if v.get("text")]
         if watch and talk:
             ref = np.median([pk(v["at"], v["at"] + v["src"][1] - v["src"][0]) for v in talk]); print("on a phone (above 250 Hz), dB under the speech (about 0-10 = heard, 15+ = lost, except a wanted silence):"); print("  " + "  ".join(f"{k} {ref - pk(a, b):.0f}" for k, (a, b) in watch.items()))
+        if self.dir == f"audio/{self.ep}": heard.save_low(self.ep, self.film, low)
         if found and self.dir == f"audio/{self.ep}": heard.save(self.ep, self.film, found)
         print("wrote", out)
 

@@ -7,7 +7,7 @@ description: Use when making first-person (POV) 3D horror story Shorts or Reels 
 
 Animated horror stories the viewer lives through: the lens is the main character's head, their hands are in the picture, their
 breath and voice are in the ears. Vertical, 30-60 s a part, 3-6 parts, each ending on a choice, and the same story whole: one vertical Short and one 16:9 film (2-4 min). Everything is code (Remotion +
-three.js) and generated sound; `templates/` is a complete project with one finished scene, `maintenance`.
+three.js) and generated sound; `templates/` is a complete project with one finished scene, `maintenance`, and its small example story from script to review (`story/leak.md`).
 
 **The one principle: the viewer IS the character.** Every decision follows from it. What they hold must be held, what they touch
 must sound close, what they fear must come at the lens, and they must speak.
@@ -28,9 +28,11 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
 2. **Voices**: one take per character and mood; read the word onsets; write `timing.ts`: [references/sound.md](references/sound.md).
 3. **Scene**: `pov.py new EP` copies the example under a new name; change `rig.ts` (head, hands), `Episode.tsx` (what is seen), reuse
    `src/sets/apartment`, `src/library/stage.tsx` (rooms, scares) and `src/pov/objects.ts` (things a hand can hold). A speaking face lives: `python plan/lips.py EP`: [references/first-person.md](references/first-person.md), [references/look.md](references/look.md).
-4. **Look**: `pov.py stills` at every story beat; open the sheet AND the single pictures at full size; the same with `--wide`. GATE: show the sheet.
-5. **`pov.py check EP` must say ALL PASSED.** With `--wide` too. Then `pov.py motion EP` and look at every sheet: stills hide popping props and dead stretches. The list "flicker and floating things" never fails the check: look at every line of it.
-6. **Sound**, in 3D for headphones (`plan/space.py`): `sounds.json`, `mix.py`, `pov.py mix EP`: every word understood, no LOW line, nothing at 15+ dB, no effect "never heard".
+4. **Look, you first**: `pov.py stills EP <second of every story beat>` makes one large page per beat, with a view FROM THE SIDE of everybody who sits, lies or leans. Open EVERY page yourself, answer what you SEE
+   (`python plan/eyes.py set EP -`), repair every fault; the same with `--wide`. `render` refuses before that. GATE: only then show the user the pictures. A man inside a seat and a neck out through a chin had passed
+   every measuring check; the user saw both at first glance.
+5. **`pov.py check EP` must say ALL PASSED.** With `--wide` too. Then `pov.py motion EP` and look at every sheet: stills hide popping props and dead stretches. The list "flicker, floating things and signs nobody can read" never fails the check: look at every line of it. LEFT OUT = a big thing marked `solid: false`: the check is blind there, take the mark off.
+6. **Sound**, in 3D for headphones (`plan/space.py`): `sounds.json`, `mix.py`, `pov.py mix EP`: every word understood, no LOW line, nothing at 15+ dB, no effect "never heard". `finish` refuses while a line is LOST or LOW or an effect is never heard; meant so: `python plan/heard.py EP ok "<take or effect>" "why"`.
 7. **Render**: `pov.py render EP`, `pov.py finish EP`; look at the sheet and at every flagged frame; `python plan/tension.py EP` for a hint where it drags; `pov.py patch` for small fixes:
    [references/production.md](references/production.md). GATE: the user watches it with sound.
 8. **The 16:9 film**, from the same staging: `render EP --wide` for each part, then `pov.py film STORY EP1 EP2 ...` (no black between the parts, sound running on, movie captions with the speaker's name). Vertical only? `pov.py join`. Publish the film too:
@@ -76,6 +78,7 @@ New machine: [SETUP.md](SETUP.md). New project: `python <this skill>/scripts/new
 | a dark scene turns to mud on YouTube | it missed `pov.py deliver`; more grain or a bigger file does not help |
 | the 3D sound sits inside the head | give the mixer the room's walls (`box`); a place in metres of the picture, not left and right |
 | a one-frame pop at a focus change | glide the focus in 1/m, as `focus` in the example does |
+| `check`: the neck comes out through the chin | lift the chest, never bend only the head: `MOVES.lieFront({ look: 1 })`. A hand of a lying or falling body: `reachRigW` (`src/engine/core/ik.ts`) |
 | a line is LOST in `mix` | `step_back(a, b, -9)` under whispers, raise the line; a riser is the usual culprit |
 | a new sound sits wrong | `pov.py listen EP`: place it by its measured start, not by the file's start |
 | a face burns out under a torch | lower the light with the distance squared (or more), and start it behind the torch (`Flashlight back`) |

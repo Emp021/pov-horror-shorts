@@ -1,0 +1,6 @@
+{
+ "A": { "kind": "message", "line": "Your landlord says nobody was sent up.", "odd": "the light under the door is broken by two feet", "from": "maintenance", "at": 0.0 },
+ "B": { "kind": "fact", "line": "Nobody repairs anything at midnight.", "odd": "a smile that fills the peephole", "from": "maintenance", "at": 5.0 },
+ "C": { "kind": "knows-you", "line": "He knows that you are home alone.", "odd": "the handle moves by itself", "from": "maintenance", "at": 17.6 },
+ "picked": { "id": "A", "why": "the feet under the door are odd in the first picture, and the line promises that somebody lies", "by": "me" }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0
+The agent looks at its own pictures before you do. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-19-the-agent-looks-first).
+- **`plan/eyes.py`**, part of `pov.py stills`: one page per story beat, with a side view of everybody who sits, lies or leans, and a written answer to each. `render` refuses while a page is open (`--wide` has its own pages). Without seconds, `stills EP` makes the same beats again; a page that looks the same keeps its answer.
+- **Speech is locked like the effects:** `finish` refuses while a line is LOW (under 6 dB over the rest) or LOST (a third of it or more not understood). Meant so: `python plan/heard.py EP ok "<take>" "why"`. An old result no longer speaks for a new mix.
+- **The scene check** names big things marked `solid: false` and does not pass with them, reports a neck that comes out through the chin, and signs that are covered or too small. The long check says how far it is.
+- **An example story**, small and whole: `templates/story/leak.md` with share moment, captions, three openings and its review.
+- `MOVES.lieFront({ look: 1 })`, `reachRigW` (a hand of a lying or falling body); the book stack no longer flickers from far away.
+- Known limits: a tool can only ask the agent to look. Hair, cloth and gaps between parts are still found only by eye. Tested on finished parts and planted mistakes; no new part has been published with it yet.
+- **Updating a project:** copy `templates/plan/` and `templates/src/engine/`. Parts that are finished are left alone; one in progress needs `pov.py stills EP` and `pov.py mix EP` once more.
+
 ## 1.8.0
 Every effect is checked: can it be heard? Measured on 15 finished parts with 267 effects: 6 could not be heard in any of their places. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-18-every-effect-is-heard).
 - **`plan/heard.py`**, runs by itself in `pov.py mix`: every `x.put(...)` that is not speech against everything else at that moment, from 250 Hz up (what a phone plays), named by its recording. Until now only speech was measured by itself, and effects only at the moments named in `watch`.

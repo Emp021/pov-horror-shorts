@@ -26,7 +26,7 @@
 EP = the folder name in src/episodes. Only one render runs on the GPU at a time (plan/gpu_lock.py)."""
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import heard, parts, povcfg
+import eyes, heard, parts, povcfg
 ROOT = povcfg.ROOT; os.chdir(ROOT); ENV = povcfg.env(); PY = povcfg.load()["python"]; WIN = os.name == "nt"
 NPX = shutil.which("npx.cmd" if WIN else "npx") or "npx"; NODE = shutil.which("node") or "node"
 LOCK = [PY, "plan/gpu_lock.py", "--poll", "0.3"]; ENTRY = "src/index.tsx"; BUNDLE = "out/bundle"
@@ -50,7 +50,7 @@ def D_(ep): d = f"out/{ep}/wide" if WIDE else f"out/{ep}"; os.makedirs(d, exist_
 def source_hash():
     h = hashlib.sha1()
     for f in sorted(glob.glob("src/**/*", recursive=True) + glob.glob("public/**/*", recursive=True)):
-        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json", "parts.json", "heard.json"): continue  # sound and notes: no new picture
+        if f.endswith((".py", ".pyc", ".txt")) or os.path.basename(f) in ("touch.json", "sounds.json", "parts.json", "heard.json", "eyes.json"): continue  # sound and notes: no new picture
         if os.path.isfile(f): h.update(f.encode()); h.update(open(f, "rb").read())
     return h.hexdigest()[:16]
 def bundle():
@@ -105,7 +105,10 @@ def c_new(a):
 def c_kit(a): shoot([{"id": f"s_{i}", "comp": "KitSheet", "frame": i} for i in range(7)], "out/kit", a.scale, 7)
 def c_review(a): parts.review(a.ep)
 def c_stills(a):
-    c = cid(a.ep); parts.gate(a.ep, "plan"); shoot([{"id": f"s_{float(s):06.2f}", "comp": c, "frame": round(float(s) * 30)} for s in a.seconds], D_(a.ep) + "/stills", a.scale, a.cols or (4 if WIDE else 6))
+    c = cid(a.ep); parts.gate(a.ep, "plan"); O = D_(a.ep) + "/stills"; pre = "wide_" if WIDE else ""; S = a.seconds or [re.search(r"s_([\d.]+)$", n)[1] for n in eyes.load(a.ep)["pages"] if n.startswith("wide_") == WIDE]
+    if not S: sys.exit("which seconds? one for every story beat: python plan/pov.py stills EP 1.8 3.5 8.6 ... (later without seconds: the same ones again)")
+    shoot([{"id": f"s_{float(s):06.2f}", "comp": c, "frame": round(float(s) * 30), "props": {"inkProbe": True}} for s in S], O, a.scale, a.cols or (4 if WIDE else 6))
+    must([PY, "plan/eyes.py", "make", a.ep, "--stills", O, "--bundle", BUNDLE, "--entry", ENTRY, "--lock", "|".join(map(str, [*LOCK, "--"])), *(["--prefix", pre] if pre else []), *(["--part"] if a.seconds else [])])
 def c_check(a):
     c = cid(a.ep); os.makedirs("out", exist_ok=True); jobs = {"types": [NPX, "tsc", "--noEmit", "--incremental", "--tsBuildInfoFile", "out/.tsinfo"], "grips": [NODE, "plan/hands_test.mjs"], "the viewer's hands": [NODE, "plan/hands_check.mjs", a.ep, *(["wide"] if WIDE else [])]}
     run_ = {k: subprocess.Popen(v, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8", errors="replace") for k, v in jobs.items()}; bad = []
@@ -143,7 +146,8 @@ def c_mix(a):
     cmds = [[PY, f"src/episodes/{a.ep}/mix.py"]] + ([[PY, f"src/episodes/{a.ep}/mix.py", "film"]] if " film: {" in open(f"src/episodes/{a.ep}/Episode.tsx", encoding="utf8").read() else [])
     ps = [subprocess.Popen(c, env=ENV, text=True, encoding="utf8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for c in cmds]; out = [p.communicate()[0] for p in ps]; print(out[0]); print("the film's version:", ((out[1].splitlines() or ["(no output)"])[-1] + ("" if ps[1].returncode == 0 else f"  FAILED ({ps[1].returncode})")) if len(out) > 1 else "none")
     if any(p.returncode for p in ps): sys.exit("\n".join(out))
-    if not a.no_words: must([PY, "plan/words.py", a.ep])
+    heard.forget_words(a.ep)   # an old answer must not speak for a new mix
+    if not a.no_words: must([PY, "plan/words.py", a.ep]); heard.show_speech(a.ep)
 def plan_of(ep, c, gentle=False, measure=True):
     """how many pictures make one frame: the episode's own plan, raised where plan/blur_auto.mjs sees something fast that `movers` forgot"""
     o = f"{D_(ep)}/blur.json"; must([NODE, "plan/blur_plan.mjs", "--serve", BUNDLE, "--comp", c + "Sub", "--out", o]); own = json.load(open(o))["plan"]
@@ -169,7 +173,9 @@ def part(c, out, s, e, gentle, crf=14, minutes=8):
         print(f"  failed (try {n + 1})")
     sys.exit(f"giving up on {out}")
 def c_render(a):
-    c = cid(a.ep); parts.gate(a.ep, "render"); O = D_(a.ep); tag = bundle()
+    c = cid(a.ep); parts.gate(a.ep, "render")
+    if parts.need(a.ep): eyes.gate(a.ep, max(os.path.getmtime(f) for f in glob.glob(f"src/episodes/{a.ep}/*.ts*")), "render", "wide_" if WIDE else "")
+    O = D_(a.ep); tag = bundle()
     if not a.old: plan_of(a.ep, c, a.gentle); fast(c, f"{O}/blur.json", f"{O}/silent.mp4", f"{O}/fast_{tag}", a.gentle); print(f"{O}/silent.mp4  (next: python plan/pov.py finish {a.ep})"); return
     d = f"{O}/chunks_{tag}"; os.makedirs(d, exist_ok=True); p = plan_of(a.ep, c, measure=False); total = sum(p); names = []
     for s in range(0, total, a.chunk):
@@ -198,6 +204,9 @@ def c_finish(a):
     lost = heard.bad(a.ep)
     if lost is None and not os.path.isfile(o): sys.exit(f"{a.ep}: the effects were never checked: python plan/pov.py mix {a.ep}")   # parts finished before the check existed are left alone
     if lost: sys.exit(f"{a.ep}: NOT finished, never heard: {', '.join(lost)}. Repair mix.py, or: python plan/heard.py {a.ep} ok \"name\" \"why\"")
+    said = heard.speech_bad(a.ep)
+    if said is None and not os.path.isfile(o): sys.exit(f"{a.ep}: nobody checked whether every line is understood: python plan/pov.py mix {a.ep} (without --no-words)")
+    if said: sys.exit(f"{a.ep}: NOT finished, lines that cannot be understood: " + "; ".join(said) + f". Raise the line or step_back() what covers it, or: python plan/heard.py {a.ep} ok \"<take>\" \"why\"")
     while True:  # AAC can push a peak over what the WAV had: measure the finished file, not the mix
         must(["ffmpeg", "-v", "error", "-y", "-i", f"{D}/silent.mp4", "-i", w, "-af", f"alimiter=limit={lim}:attack=2:release=60:level=0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", o])
         i, pk = loudness(o)
@@ -238,9 +247,9 @@ if __name__ == "__main__":
         elif n == "deliver": q.add_argument("src"); q.add_argument("out"); q.add_argument("--flat", action="store_true"); q.add_argument("--y", default="0.14")
         elif n not in ("setup", "list", "kit"): q.add_argument("ep")
         if n == "new": q.add_argument("--like", default="maintenance")
-        if n in ("stills", "kit", "preview"): q.add_argument("--scale", default="0.35" if n == "preview" else "0.4")
+        if n in ("stills", "kit", "preview"): q.add_argument("--scale", default="0.35" if n == "preview" else "0.6" if n == "stills" else "0.4")
         if n == "motion": q.add_argument("--every", default="6"); q.add_argument("--scale", default=""); q.add_argument("--from", dest="start", default="0"); q.add_argument("--to", default="100000"); q.add_argument("--cols", type=int, default=15 if not WIDE else 9)
-        if n == "stills": q.add_argument("seconds", nargs="+"); q.add_argument("--cols", type=int, default=0)
+        if n == "stills": q.add_argument("seconds", nargs="*"); q.add_argument("--cols", type=int, default=0)
         if n == "check": q.add_argument("--every", default="4")
         if n == "mix": q.add_argument("--no-words", action="store_true")
         if n == "render": q.add_argument("--gentle", action="store_true"); q.add_argument("--old", action="store_true"); q.add_argument("--chunk", type=int, default=200)

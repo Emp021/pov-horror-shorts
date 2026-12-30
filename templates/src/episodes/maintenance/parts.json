@@ -1,8 +1,8 @@
 {
  "parts": {
   "three-openings": {
-   "do": "waived",
-   "text": "the starter's example, older than this step"
+   "do": "use",
+   "text": "A picked in story/openings/maintenance.json"
   },
   "works-alone": {
    "do": "no",
@@ -119,8 +119,8 @@
    "text": "a drone and silence carry this one"
   },
   "story-review": {
-   "do": "waived",
-   "text": "the starter's example, a scene without a story"
+   "do": "use",
+   "text": "story leak"
   }
  }
 }

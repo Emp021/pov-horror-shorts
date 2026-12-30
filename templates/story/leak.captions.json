@@ -1,0 +1,9 @@
+{
+  "font": "Segoe UI Semibold",
+  "size": 53,
+  "who": {
+    "you": { "name": "You", "color": "#FFD84D" },
+    "man": { "name": "Maintenance Man", "color": "#FFFFFF" },
+    "monster": { "name": "Monster", "color": "#FF2F36" }
+  }
+}

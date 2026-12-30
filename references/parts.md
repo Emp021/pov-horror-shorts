@@ -2,7 +2,7 @@
 
 <!-- written by `python plan/parts.py page` from plan/parts.json, do not edit -->
 Before a video is built, the agent goes through this whole list (`python plan/parts.py review KEY`) and decides on every line; the tools refuse to build and to render until that is done and
-the parts it chose are really found in the scenes. 19 parts are compulsory for every video, 31 as soon as the story has the thing they are for, 4 work by themselves.
+the parts it chose are really found in the scenes. 20 parts are compulsory for every video, 31 as soon as the story has the thing they are for, 4 work by themselves.
 
 ## The whole story (asked once per story: `review STORY`)
 | Part | Use it | How |
@@ -81,6 +81,7 @@ the parts it chose are really found in the scenes. 19 parts are compulsory for e
 | Part | Use it | How |
 |---|---|---|
 | **`pov.py check` says ALL PASSED** (`check`) | **always** | types, grips, the viewer's hands, the scene, flicker and floating things; again after any change · [production.md](production.md) |
+| **You look at every page yourself, before the user sees anything** (`own-look`) | **always** | `pov.py stills EP` at every story beat makes one page each, with a side view of everybody who sits or lies; open each, `eyes.py set EP -` · [production.md](production.md) |
 | **The movement looked at, every 6th frame** (`motion-sheets`) | **always** | `pov.py motion EP` · [production.md](production.md) |
 | **Motion blur measured on every mesh, the fast render** (`measured-blur`) | built in |  · [production.md](production.md) |
 | **A whole spoken sentence in the first second** (`first-line`) | **always** | `pov.py opening EP` says ok; 6-9 words, first word by 0.25 s; weak: `pov.py hook EP` · [story.md](story.md) |

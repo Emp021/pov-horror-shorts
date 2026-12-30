@@ -1,4 +1,4 @@
-# What is new in 1.8, 1.7, 1.6 and 1.5.0
+# What is new in 1.9, 1.8, 1.7, 1.6 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -13,6 +13,15 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 | The whole story | a 16:9 film | [the film and one vertical Short](#the-whole-story-as-one-short) |
 | Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
 | Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
+
+## New in 1.9: the agent looks first
+Two faults had passed every measuring check, and the user saw both at first glance. They were made with the same engine in our cartoon Shorts, and staged again here as a test:
+
+![Left: a neck through the chin, a man inside a beanbag, both passed every check. Right: repaired. The side view shows it at once](img/look_first_before-after.jpg)
+
+`pov.py stills EP` now makes one large page per story beat, with a view from the side of everybody who sits, lies or leans. The agent opens each page and writes down what it sees; `render` refuses before that. The scene check
+names big things it was told to ignore, a neck bent too far, and signs nobody can read. And `finish` refuses while a spoken line is too soft or cannot be understood. New too: a small example story from script to review
+([story/leak.md](../templates/story/leak.md)). The agent still has to look honestly; a tool can only ask for it.
 
 ## New in 1.8: every effect is heard
 We measured 15 of our own finished parts. Of 267 effects, 6 could not be heard at all: they lay under a voice, the score or a louder effect, and nobody had noticed. Now `pov.py mix` compares every effect with everything else that sounds at that moment, in the range a phone can play.

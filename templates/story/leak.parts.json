@@ -1,0 +1,24 @@
+{
+ "parts": {
+  "viewer-numbers": {
+   "do": "use",
+   "text": "no numbers yet: a first story, it tests an opening on a knock"
+  },
+  "new-monster": {
+   "do": "use",
+   "text": "a tall man in a work cap, his smile never moves; a small flat with hall, door and corridor"
+  },
+  "liar": {
+   "do": "no",
+   "text": "one part only, there is no room for a second suspect"
+  },
+  "real-endings": {
+   "do": "no",
+   "text": "the example stops at the choice, it shows one part"
+  },
+  "upload": {
+   "do": "no",
+   "text": "an example is not uploaded anywhere"
+  }
+ }
+}

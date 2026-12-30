@@ -59,6 +59,8 @@ Read each part from 2 on as a stranger. By second 5 they must be able to answer 
 - `plan/hook.py` builds it from finished parts without a render: a piece may keep its own voice and caption.
 
 ## Three openings, one kept (before the voices)
+The whole form once, small: `story/leak.md` with its share moment, captions, openings and review (the example's own story).
+
 Write three different first lines for a part (a rule, a fact, something it knows about you, too late, a request, a message), stage each roughly, put them into `story/openings/EP.json` and look at them side by side:
 `python plan/openings.py EP`, then `python plan/openings.py EP pick B "why"`. There is no score: 18 signs of the first three seconds were measured against real numbers, and none was good enough to choose alone. The best lead: something visibly odd in the first picture.
 

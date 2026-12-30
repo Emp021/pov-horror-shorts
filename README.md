@@ -9,6 +9,8 @@ Everything is code and generated sound: Remotion + three.js for the picture, an 
 
 [![The mouth follows the voice, the eyes follow you](docs/img/living-face.gif)](https://cdn.jsdelivr.net/gh/Emp021/pov-horror-shorts@71cfd59/docs/clips/living-face_before-after.mp4)
 
+**New in 1.9: the agent looks first.** A man sat inside his seat and a neck came out through a chin; every check had said 0, and the user saw it at once. Now every story beat is one large page with a view from the side of everybody who sits or lies, and nothing is rendered, or shown to you, before each page has a written answer. A line nobody can understand stops the part as well. [Before and after](docs/WHATS-NEW.md#new-in-19-the-agent-looks-first).
+
 **New in 1.8: every effect is heard.** The mixer measures every sound effect against everything else, in the range a phone can play, and a part with a lost effect cannot be finished. [Before and after](docs/WHATS-NEW.md#new-in-18-every-effect-is-heard).
 
 **New in 1.7: nothing is forgotten any more.** Before a story or a part is built, the agent goes through **[every part of this skill](references/parts.md)** and decides on each; the tools refuse to build and to render until that is done and the chosen
