@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.1
+- Only words: the upload helper has passed its first whole upload on the real YouTube Studio, with the Schedule click (form 28 seconds, click 4, every field read back right). Several videos in one go are still tested on a copy of the form only. No tool has changed.
+
 ## 1.9.0
 The agent looks at its own pictures before you do. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-19-the-agent-looks-first).
 - **`plan/eyes.py`**, part of `pov.py stills`: one page per story beat, with a side view of everybody who sits, lies or leans, and a written answer to each. `render` refuses while a page is open (`--wide` has its own pages). Without seconds, `stills EP` makes the same beats again; a page that looks the same keeps its answer.
