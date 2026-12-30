@@ -1,4 +1,4 @@
-# What is new in 1.9, 1.8, 1.7, 1.6 and 1.5.0
+# What is new in 1.10, 1.9, 1.8, 1.7, 1.6 and 1.5.0
 
 Every picture and clip here comes from finished work made with this skill. GIFs have no sound: click one to play the clip.
 
@@ -13,6 +13,13 @@ Every picture and clip here comes from finished work made with this skill. GIFs 
 | The whole story | a 16:9 film | [the film and one vertical Short](#the-whole-story-as-one-short) |
 | Dark scenes on YouTube | blocks and mud | [more detail left](#dark-scenes) |
 | Render time (same 85 exposures, same card) | 85 s | 36 s, no visible difference |
+
+## New in 1.10: hands no longer vanish inside heads
+These people have big heads and short arms. "Hands on the head" sent both hands to a place the arms cannot reach, so they ended inside the skull, and no check said a word. Left the old poses, right the same ones now:
+
+![Left two people: the old poses, one hand gone in the hair and the other arm cut off by the face. Right two: repaired, both hands lie on the head](img/poses_before-after.jpg)
+
+`pov.py check` now looks at every person against themselves: hands and arms that disappear, ties and hair under the skin, hats in walls, a hand out of its sleeve. Ten ready-made poses are repaired at the source.
 
 ## New in 1.9: the agent looks first
 Two faults had passed every measuring check, and the user saw both at first glance. They were made with the same engine in our cartoon Shorts, and staged again here as a test:

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0
+A person can no longer go through themselves without anybody noticing. Picture: [docs/WHATS-NEW.md](docs/WHATS-NEW.md#new-in-110-hands-no-longer-vanish-inside-heads).
+- **`core/ownbody.ts`**, part of `pov.py check`: an arm, hand or leg that disappears in the own head, hair, body or other limb; a tie or a strand of hair that dives under the skin; hair or a hat through a wall or another person; a hand that left its sleeve. What only touches is left alone.
+- **Ten ready-made poses repaired** (`char/moves.ts`, `char/body.ts`): cower, headInHands, facepalm, think, throw, pickUp, limp, jump, sneak, crawl. A hand sent to a place on the head the arm cannot reach stops on the skin.
+- **Gaps in close-ups:** near the lens a part 1 cm beside the thing it belongs to is reported.
+- Tested on planted faults, on every ready-made pose with three bodies, and on a finished part (no false alarm). Known limits: wide cloth and a hat that sits wrong are not seen; the viewer's own hands have their own check, as before. No new part has been published with it yet.
+- **Updating a project:** copy `templates/src/engine/`, `templates/plan/solid_check.mjs` and `parts.json`. A monster that is meant to bend like that goes into the episode's `touch.json` with a why. The ten poses look a little different; finished parts are left alone.
+
 ## 1.9.1
 - Only words: the upload helper has passed its first whole upload on the real YouTube Studio, with the Schedule click (form 28 seconds, click 4, every field read back right). Several videos in one go are still tested on a copy of the form only. No tool has changed.
 

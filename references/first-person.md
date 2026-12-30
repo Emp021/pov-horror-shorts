@@ -44,7 +44,8 @@ with `<Flashlight on={1} />`. Each returns `{ held, sleeve }` for `<FPHand>`. `m
 ### The checks, and why more than one
 - `hands_check.mjs`: every point of both hands, sleeves and cuffs against every obstacle, 60 times a second. The scene check cannot do this: it
   treats everything the viewer owns as one thing.
-- `solid_check.mjs`: everyone and everything else against each other, on the drawn scene. A contact that is meant goes into the episode's
+- `solid_check.mjs`: everyone and everything else against each other, on the drawn scene. Since 1.10 also a person against themselves (a hand that
+  disappears in the own head or body), a tie or strand of hair under the skin, hair or a hat through a wall, a hand out of its sleeve. A contact that is meant goes into the episode's
   `touch.json` with a reason.
 - `touch_check.mjs` (part of `check`): surfaces in one place (they flicker), and things that should touch but float. It only reports; some reports are wrong, so look (`plan/touch_look.py`).
 Fix the pose or the timing. Never loosen a tolerance to pass.
